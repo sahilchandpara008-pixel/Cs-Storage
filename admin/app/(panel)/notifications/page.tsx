@@ -38,6 +38,7 @@ const AUDIENCE_LABEL: Record<string, string> = {
   channels: "Chosen channels",
   premium: "Premium",
   not_premium: "Not Premium",
+  never_bought: "Never bought a plan",
   ads: "Ads installs",
   organic: "Organic installs",
   logged_in: "Logged in",
