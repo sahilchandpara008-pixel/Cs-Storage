@@ -1991,5 +1991,51 @@ reset role;
 select t.ok(public.url_decode('a+b%20c%zz%') = 'a b c%zz%' and public.url_decode('%E2%82%B9 49') = '₹ 49'
             and public.url_decode('') = '' and public.url_decode(null) is null and public.url_decode('100%') = '100%',
             'url_decode: %XX, +, stray %, unicode, empty and null');
+-- Google Ads app tracking.
+reset role;
+select t.ok(not exists (select 1 from public.google_ads_events), 'google: nothing is queued while tracking is off');
+update public.google_ads_settings set enabled = true, enabled_at = now(), function_url = 'https://example.com/fn' where id = 1;
+set role authenticated;
+select set_config('request.headers', '{"cf-connecting-ip": "198.51.100.31"}', false);
+select t.act_as('fake_link_guest');
+select public.record_install('30000000-0000-0000-0000-000000000097', 'ok',
+                             'utm_source=google-play&utm_medium=organic&gclid=Cj0KCQiAmadeUpClickId123');
+select t.ok(not public.has_ads_access(), 'google: a click ID in the referrer alone does not unlock ads content');
+select set_config('request.headers', '', false);
+reset role;
+select t.ok(exists (select 1 from public.google_ads_events where event_key = 'first_open:30000000-0000-0000-0000-000000000097'),
+            'google: a new install is queued as first_open');
+insert into public.google_ads_events (event_type, event_key, install_id, event_time, created_at)
+values ('first_open', 'first_open:30000000-0000-0000-0000-000000000096', '30000000-0000-0000-0000-000000000096',
+        now() - interval '11 minutes', now() - interval '11 minutes');
+select t.ok(jsonb_array_length(public.google_ads_claim(50)) = 0, 'google: nothing is sent without the app''s device details');
+set role authenticated;
+select t.act_as('fake_link_guest');
+select public.record_device_info('30000000-0000-0000-0000-000000000096', '1.11.13', '14', 'SM-A155F', 'UP1A.231005.007', 'en_IN');
+select public.record_device_info('30000000-0000-0000-0000-000000000096', '1.11.13; drop', '14', 'x', 'y', 'EN!');
+reset role;
+select t.ok((select app_version = '1.11.13' and device_model = 'x' and device_locale = 'en_IN'
+               from public.installs where install_id = '30000000-0000-0000-0000-000000000096'),
+            'google: device details saved, bad values ignored');
+create temp table g_claim as select public.google_ads_claim(50) as v;
+select t.ok((select jsonb_array_length(v) = 1
+                    and v->0->>'event_type' = 'first_open' and v->0->>'app_version' = '1.11.13'
+                    and v->0->>'ip' is not null and (v->0->>'meta_install')::boolean = false
+               from g_claim), 'google: a due first_open is claimed with what Google needs');
+select t.ok((select status = 'sending' from public.google_ads_events
+              where event_key = 'first_open:30000000-0000-0000-0000-000000000096'), 'google: claimed events are marked sending');
+select public.google_ads_finish(jsonb_build_array(jsonb_build_object(
+  'id', (select v->0->>'id' from g_claim)::bigint, 'ok', true, 'attributed', true,
+  'campaign_type', 'ACI', 'campaign_id', '123', 'campaign_name', 'Flixvault installs', 'response', '{}')));
+select t.ok((select google_status = 'attributed' and google_campaign_type = 'ACI'
+               from public.installs where install_id = '30000000-0000-0000-0000-000000000096'),
+            'google: Google''s answer is saved on the install');
+set role authenticated;
+select t.act_as('fake_link_guest');
+select t.ok(public.has_ads_access() and public.can_see('ads'), 'google: a Google-attributed install gets ads content');
+select t.fails($$select public.google_ads_claim(1)$$, 'app users cannot claim Google events');
+select t.fails($$select public.google_ads_finish('[]'::jsonb)$$, 'app users cannot report Google results');
+reset role;
+update public.google_ads_settings set enabled = false where id = 1;
 \echo
 \echo 'All tests passed.'
