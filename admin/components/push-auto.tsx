@@ -9,8 +9,11 @@ type Kind = {
   interval_hours: number;
   title2: string | null;
   body2: string | null;
+  title3?: string | null;
+  body3?: string | null;
   delay1: number | null;
   delay2: number | null;
+  delay3?: number | null;
   video_post_id: string | null;
 };
 type Channel = {
@@ -43,6 +46,7 @@ const REPORT_LABEL: Record<string, string> = {
   welcome: "👋 Welcome video",
   come_back: "💤 Come back (1st)",
   come_back_2: "💤 Come back (2nd)",
+  come_back_3: "💤 Come back (3rd)",
   new_videos: "🎬 New videos",
   nonbuyer: "📣 Daily (not paid yet)",
 };
@@ -116,9 +120,22 @@ function Row({
   );
 }
 
-function Texts({ k, vars, label1, label2 }: { k: Kind; vars: string; label1?: string; label2?: string }) {
+function Texts({
+  k,
+  vars,
+  label1,
+  label2,
+  label3,
+}: {
+  k: Kind;
+  vars: string;
+  label1?: string;
+  label2?: string;
+  label3?: string;
+}) {
   const p1 = label1 ? `${label1} · ` : "";
   const p2 = label2 ? `${label2} · ` : "";
+  const p3 = label3 ? `${label3} · ` : "";
   return (
     <div className={grid}>
       <Field label={`${p1}Title`} hint={vars ? `You can use ${vars}` : undefined}>
@@ -134,6 +151,16 @@ function Texts({ k, vars, label1, label2 }: { k: Kind; vars: string; label1?: st
           </Field>
           <Field label={`${p2}Text`}>
             <Input name="body2" defaultValue={k.body2 ?? ""} maxLength={240} />
+          </Field>
+        </>
+      )}
+      {label3 && (
+        <>
+          <Field label={`${p3}Title`}>
+            <Input name="title3" defaultValue={k.title3 ?? ""} maxLength={65} required />
+          </Field>
+          <Field label={`${p3}Text`}>
+            <Input name="body3" defaultValue={k.body3 ?? ""} maxLength={240} />
           </Field>
         </>
       )}
@@ -339,10 +366,13 @@ export function PushAuto({
               <>
                 <div className="flex flex-wrap items-end gap-3">
                   <Field label="1st after">
-                    <Delay name="delay1" value={kinds.come_back.delay1} options={[5, 7, 10]} unit="day" />
+                    <Delay name="delay1" value={kinds.come_back.delay1} options={[3, 4, 5, 7]} unit="day" />
                   </Field>
                   <Field label="2nd after">
-                    <Delay name="delay2" value={kinds.come_back.delay2} options={[14, 21, 30]} unit="day" />
+                    <Delay name="delay2" value={kinds.come_back.delay2} options={[6, 7, 10, 14]} unit="day" />
+                  </Field>
+                  <Field label="3rd after">
+                    <Delay name="delay3" value={kinds.come_back.delay3 ?? 14} options={[14, 21, 30]} unit="day" />
                   </Field>
                 </div>
                 <Texts
@@ -350,6 +380,7 @@ export function PushAuto({
                   vars="{title} {channel} {count} (new videos) {more} (the rest)"
                   label1="1st"
                   label2="2nd"
+                  label3="3rd"
                 />
               </>
             )}

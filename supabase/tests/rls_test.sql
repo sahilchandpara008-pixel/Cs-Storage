@@ -1310,23 +1310,29 @@ select t.ok((select action_id <> 'aaaaaaaa-0000-0000-0000-00000000d002' and cont
             'auto: organic phones never get ads-only videos');
 select t.ok(not exists (select 1 from public.push_messages where dedupe_key = 'welcome:99999999-0000-0000-0000-0000000000e5'),
             'auto: no welcome message for a phone that already watched');
--- come back: 1st after 7 days, 2nd after 14 days, with the newest video
+-- come back: 1st after 4 days, 2nd after 7 days, 3rd after 14 days, with the newest video
 update public.push_auto set title = 'New since your last visit', body = '{title} and {more} more videos are waiting.'
  where kind = 'come_back';
 insert into public.analytics_events (install_id, event, created_at) values
-  ('99999999-0000-0000-0000-0000000000e3', 'app_open', now() - interval '8 days'),
+  ('99999999-0000-0000-0000-0000000000e3', 'app_open', now() - interval '5 days'),
+  ('99999999-0000-0000-0000-0000000000e5', 'app_open', now() - interval '8 days'),
   ('99999999-0000-0000-0000-0000000000e4', 'app_open', now() - interval '15 days');
 select public.push_auto_tick();
 select t.ok((select kind = 'come_back' and action_type = 'post' and action_id is not null
                from public.push_messages where dedupe_key like 'comeback:99999999-0000-0000-0000-0000000000e3:%'),
-            'auto: come back after 7 days opens the newest video');
+            'auto: come back after 4 days opens the newest video');
 select t.ok((select title = 'New since your last visit' and body like '% more videos are waiting.' and body not like '%{%'
                from public.push_messages where dedupe_key like 'comeback:99999999-0000-0000-0000-0000000000e3:%'),
             'auto: come back text filled in');
 select t.ok((select count(*) = 1 from public.push_messages where kind = 'come_back_2'
-              and dedupe_key like 'comeback2:99999999-0000-0000-0000-0000000000e4:%')
-            and not exists (select 1 from public.push_messages where dedupe_key like 'comeback:99999999-0000-0000-0000-0000000000e4:%'),
-            'auto: 2nd come back message after 14 days');
+              and dedupe_key like 'comeback2:99999999-0000-0000-0000-0000000000e5:%')
+            and not exists (select 1 from public.push_messages where dedupe_key like 'comeback:99999999-0000-0000-0000-0000000000e5:%'),
+            'auto: 2nd come back message after 7 days');
+select t.ok((select count(*) = 1 from public.push_messages where kind = 'come_back_3'
+              and dedupe_key like 'comeback3:99999999-0000-0000-0000-0000000000e4:%'
+              and title = 'We kept your spot 🍿' and body not like '%{%')
+            and not exists (select 1 from public.push_messages where dedupe_key ~ '^comeback2?:99999999-0000-0000-0000-0000000000e4:'),
+            'auto: 3rd come back message after 14 days');
 select public.push_auto_tick();
 select t.ok((select count(*) = 1 from public.push_messages where dedupe_key like 'comeback%:99999999-0000-0000-0000-0000000000e3:%'),
             'auto: come back is sent once per absence');
@@ -1341,9 +1347,19 @@ select t.fails($$select public.admin_push_auto_save2('come_back', true, 'A', 'B'
                'the 2nd come back message must come after the 1st');
 select t.ok(jsonb_typeof(public.admin_push_auto_report(7)) = 'array', 'admin reads the automatic message report');
 select t.ok((public.admin_push_auto_get()->'kinds'->'welcome'->>'delay1')::int = 3, 'admin reads the welcome settings');
+select public.admin_push_auto_save3('come_back', true, 'A', 'B', 'C', 'D', 'E', 'F', 3, 6, 12);
+select t.ok((select (k->>'delay1')::int = 3 and (k->>'delay2')::int = 6 and (k->>'delay3')::int = 12
+                    and k->>'title3' = 'E' and k->>'body3' = 'F'
+               from (select public.admin_push_auto_get()->'kinds'->'come_back' k) x),
+            'admin saves the 3rd come back message and its timing');
+select t.fails($$select public.admin_push_auto_save3('come_back', true, 'A', 'B', 'C', 'D', 'E', 'F', 3, 6, 6)$$,
+               'the 3rd come back message must come after the 2nd');
+select t.fails($$select public.admin_push_auto_save3('come_back', true, 'A', 'B', 'C', 'D', '', 'F', 3, 6, 12)$$,
+               'the 3rd come back message needs a title');
 select t.act_as('organic_user');
 select t.fails($$select public.admin_push_auto_report(7)$$, 'app users cannot see the report');
 select t.fails($$select public.admin_push_auto_save2('welcome', true, 'x', 'y')$$, 'app users cannot change automatic messages (2)');
+select t.fails($$select public.admin_push_auto_save3('welcome', true, 'x', 'y')$$, 'app users cannot change automatic messages (3)');
 reset role;
 -- Daily messages to people who haven't paid (every hour in tests).
 update public.push_settings set nb_hours = array(select generate_series(0, 23)) where id = 1;

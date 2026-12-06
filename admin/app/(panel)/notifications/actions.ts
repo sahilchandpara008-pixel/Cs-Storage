@@ -87,15 +87,18 @@ export async function saveAuto(kind: string, formData: FormData) {
   };
   const opt = (k: string) => (formData.has(k) ? get(k) : null);
   const video = get("video_post_id");
-  const { error } = await supabase.rpc("admin_push_auto_save2", {
+  const { error } = await supabase.rpc("admin_push_auto_save3", {
     p_kind: kind,
     p_enabled: formData.get("enabled") === "on",
     p_title: get("title"),
     p_body: get("body"),
     p_title2: opt("title2"),
     p_body2: opt("body2"),
+    p_title3: opt("title3"),
+    p_body3: opt("body3"),
     p_delay1: num("delay1"),
     p_delay2: num("delay2"),
+    p_delay3: num("delay3"),
     p_video_post_id: /^[0-9a-f-]{36}$/.test(video) ? video : null,
     p_nv_mode: mode === "members" || mode === "all" ? mode : null,
     p_interval_hours: Number.isInteger(hours) && hours >= 1 && hours <= 48 ? hours : null,
