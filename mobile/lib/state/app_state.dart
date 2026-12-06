@@ -13,6 +13,7 @@ import '../config.dart';
 import '../models.dart';
 import '../services/backend.dart';
 import '../services/blocks.dart';
+import '../services/device_info.dart';
 import '../services/meta_ids.dart';
 import '../services/notify_permission.dart';
 import '../services/push.dart';
@@ -87,6 +88,7 @@ class AppState extends ChangeNotifier {
       await _recordInstall();
       // Not awaited: never delays the app's start.
       unawaited(MetaIds.sync(_prefs, installId));
+      unawaited(DeviceInfo.sync(_prefs, installId));
       unawaited(NotifyPermission.sync(_prefs, installId));
       unawaited(Push.register(_prefs, installId));
       await refreshStatus();
@@ -103,6 +105,7 @@ class AppState extends ChangeNotifier {
         }
       }, onError: (Object _) {});
       ready = true;
+      _recheckAdSourceOnce();
       // Saved UPI answers (also from before a crash/kill) are sent now.
       payments.start();
     } catch (e) {
@@ -162,6 +165,19 @@ class AppState extends ChangeNotifier {
     await _prefs.setInt('referrer_tries', tries);
     if (status != 'not_available' || !PlayBilling.isPlayBuild || tries >= 20) {
       await _prefs.setBool('install_recorded', true);
+    }
+  }
+
+  /// First launch only: Google Ads answers within a few minutes whether this
+  /// install came from one of our Google ads. Check the status again then,
+  /// so such a user gets ads content in the same session.
+  void _recheckAdSourceOnce() {
+    if (_prefs.getBool('ad_source_rechecked') ?? false) return;
+    unawaited(_prefs.setBool('ad_source_rechecked', true));
+    for (final m in const [3, 6]) {
+      Timer(Duration(minutes: m), () {
+        if (status?.source != 'ads') unawaited(refreshStatus());
+      });
     }
   }
 

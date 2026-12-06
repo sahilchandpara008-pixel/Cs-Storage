@@ -59,6 +59,28 @@ class Backend {
     );
   }
 
+  /// Phone details Google Ads needs for app measurement.
+  static Future<void> recordDeviceInfo(
+    String installId, {
+    required String appVersion,
+    required String os,
+    required String model,
+    required String build,
+    required String locale,
+  }) async {
+    await sb.rpc(
+      'record_device_info',
+      params: {
+        'p_install_id': installId,
+        'p_app_version': appVersion,
+        'p_os_version': os,
+        'p_model': model,
+        'p_build': build,
+        'p_locale': locale,
+      },
+    );
+  }
+
   static Future<void> recordNotifStatus(String installId, String status) async {
     await sb.rpc(
       'record_notif_status',

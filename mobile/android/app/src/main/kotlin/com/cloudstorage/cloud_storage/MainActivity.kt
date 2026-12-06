@@ -211,6 +211,22 @@ class MainActivity : FlutterActivity() {
                     result.error("DOWNLOAD_FAILED", e.message, null)
                 }
             }
+        // Phone details for Google Ads app measurement (Android version,
+        // model, build). Nothing personal.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "info") {
+                    result.success(
+                        mapOf(
+                            "os" to (Build.VERSION.RELEASE ?: ""),
+                            "model" to (Build.MODEL ?: ""),
+                            "build" to (Build.ID ?: ""),
+                        ),
+                    )
+                } else {
+                    result.notImplemented()
+                }
+            }
         // Google Play alternative billing (Play build only; a no-op elsewhere).
         PlayBillingChannel.register(flutterEngine, this)
         // Video player rotation (separate from payments): "sensor" follows the
@@ -314,6 +330,7 @@ class MainActivity : FlutterActivity() {
         private const val SCREEN_CHANNEL = "cloudstorage/screen"
         private const val DOWNLOAD_CHANNEL = "cloudstorage/download"
         private const val NOTIFY_CHANNEL = "cloudstorage/notify"
+        private const val DEVICE_CHANNEL = "cloudstorage/device"
         private const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
         private const val REQUEST_NOTIFY = 7302
         private const val EXTRA_PUSH = "flixvault_push"
