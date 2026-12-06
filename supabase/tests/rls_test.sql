@@ -2036,6 +2036,20 @@ select t.ok(public.has_ads_access() and public.can_see('ads'), 'google: a Google
 select t.fails($$select public.google_ads_claim(1)$$, 'app users cannot claim Google events');
 select t.fails($$select public.google_ads_finish('[]'::jsonb)$$, 'app users cannot report Google results');
 reset role;
-update public.google_ads_settings set enabled = false where id = 1;
+-- purchases are not sent while send_purchases is off
+update public.user_attribution set last_touch_install_id = '30000000-0000-0000-0000-000000000096'
+ where user_id = t.id('fake_link_guest');
+insert into public.payment_orders (id, user_id, plan_id, reference, amount_paise, status)
+select 'a0000000-0000-0000-0000-0000000000a1', t.id('fake_link_guest'), p.id, 'CSGOOGLETEST1', p.price_inr * 100, 'pending'
+  from public.plans p order by p.price_inr limit 1;
+update public.payment_orders set status = 'approved' where id = 'a0000000-0000-0000-0000-0000000000a1';
+select t.ok(not exists (select 1 from public.google_ads_events where event_type = 'ecommerce_purchase'),
+            'google: purchases are not sent while they are turned off');
+update public.google_ads_settings set send_purchases = true where id = 1;
+update public.payment_orders set status = 'pending' where id = 'a0000000-0000-0000-0000-0000000000a1';
+update public.payment_orders set status = 'approved' where id = 'a0000000-0000-0000-0000-0000000000a1';
+select t.ok(exists (select 1 from public.google_ads_events where event_key = 'purchase:a0000000-0000-0000-0000-0000000000a1'),
+            'google: once turned on, an approved payment is queued as a purchase');
+update public.google_ads_settings set send_purchases = false, enabled = false where id = 1;
 \echo
 \echo 'All tests passed.'
