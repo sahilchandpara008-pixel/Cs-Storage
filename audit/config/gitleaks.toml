@@ -1,0 +1,57 @@
+# Gitleaks config: the built-in rule set plus a few project rules and allowlists.
+# Reports are always generated with --redact, so secret values never appear in them.
+title = "Flixvault gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key (sb_secret_…), bypasses Row Level Security"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+tags = ["supabase", "critical"]
+
+[[rules]]
+id = "supabase-service-role-jwt"
+description = "Supabase service_role JWT"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]*c2VydmljZV9yb2xl[A-Za-z0-9_-]*\.[A-Za-z0-9_-]{10,}'''
+keywords = ["eyj"]
+tags = ["supabase", "critical"]
+
+[[rules]]
+id = "bunny-api-key"
+description = "Bunny.net API / storage key in an assignment"
+regex = '''(?i)bunny[A-Za-z0-9_]*(?:key|password|token)[\s"']*[:=]\s*["']([0-9a-f]{8}-[0-9a-f-]{20,})["']'''
+secretGroup = 1
+keywords = ["bunny"]
+
+[[rules]]
+id = "android-signing-password"
+description = "Android signing keystore / key password hardcoded in Gradle"
+regex = '''(?i)(?:storePassword|keyPassword)\s*=?\s*["']([^"'$]{4,})["']'''
+secretGroup = 1
+keywords = ["storepassword", "keypassword"]
+tags = ["signing-key", "critical"]
+
+[[rules]]
+id = "java-keystore-file"
+description = "Java/Android signing keystore committed to the repository"
+path = '''\.(jks|keystore|p12)$'''
+tags = ["file", "signing-key"]
+
+[allowlist]
+description = "Placeholders, generated output and dependencies"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''^audit/reports/''',
+  '''^audit/screenshots/''',
+  '''^audit/\.cache/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)pubspec\.lock$''',
+]
+regexes = [
+  '''sb_publishable_(placeholder|audit_placeholder|\.\.\.)''',
+  '''sb_secret_\.\.\.''',
+]

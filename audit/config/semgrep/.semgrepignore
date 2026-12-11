@@ -1,0 +1,14 @@
+node_modules/
+.next/
+build/
+dist/
+audit/reports/
+audit/screenshots/
+audit/.cache/
+audit/.tools/
+docs/design/
+mobile/android/app/build/
+*.min.js
+package-lock.json
+pubspec.lock
+audit/

@@ -19,6 +19,7 @@ secure link sharing, and public/private **Channels** for sharing content.
 | [docs/07-attribution-and-personalisation.md](docs/07-attribution-and-personalisation.md) | Ads vs organic installs, content audience, APK builds, download page |
 | [docs/08-admin-panel.md](docs/08-admin-panel.md) | Online admin panel: roles, upload, premium, audience, reports |
 | [docs/09-upi-payments.md](docs/09-upi-payments.md) | UPI Intent payments: flow, server checks, admin review, bank hook, ₹1 test |
+| [audit/documentation/README.md](audit/documentation/README.md) | Audit toolkit: tests, performance, security, secrets, ZAP, database (`npm run audit:all`) |
 
 ## Repository layout
 
@@ -29,4 +30,5 @@ admin/     Next.js admin panel (upload content, audience, premium, reports)
 worker/    Media worker (FFmpeg: thumbnails, HLS, preview clips)
 web/       APK download page
 docs/      Product and technical planning
+audit/     Audit toolkit (Playwright, Lighthouse, Semgrep, Gitleaks, ZAP, DB checks)
 ```

@@ -1,0 +1,68 @@
+{
+  "$comment": "Reviewed decisions applied by consolidate-report.mjs. Each rule matches findings by tool + rule (and optional path regex) and can set status (confirmed | potential | false_positive | accepted_risk), severity, and a note shown in the report. false_positive and accepted_risk are listed in an appendix instead of the main report. Add an entry whenever a finding is reviewed so the next audit does not raise it again.",
+  "rules": [
+    {
+      "tool": "zap",
+      "rule": "10202",
+      "status": "false_positive",
+      "note": "Next.js server actions reject cross-site POSTs by comparing the Origin and Host headers, so form tokens are not needed. Reviewed 2026-12-11."
+    },
+    {
+      "tool": "zap",
+      "rule": "10031",
+      "status": "false_positive",
+      "note": "ZAP saw a form value echoed back into a value attribute. React escapes attribute values; the Playwright test 'error parameter cannot inject markup' covers this. Reviewed 2026-12-11."
+    },
+    {
+      "tool": "zap",
+      "rule": "10019",
+      "status": "accepted_risk",
+      "severity": "info",
+      "note": "robots.txt / empty responses without Content-Type on the local server; no security impact."
+    },
+    {
+      "tool": "gitleaks",
+      "rule": "gcp-api-key",
+      "path": "google-services\\.json",
+      "status": "potential",
+      "severity": "low",
+      "note": "Firebase Android API keys ship inside every APK and are identifiers, not secrets. Risk is abuse of the key if it is not restricted to the app's package name + SHA-1 in Google Cloud Console."
+    },
+    {
+      "tool": "semgrep",
+      "rule": "detected-google-api-key|detected-google-cloud-api-key|gcp-api-key|generic-api-key",
+      "path": "google-services\\.json",
+      "status": "duplicate",
+      "note": "Same Firebase key Gitleaks reports."
+    },
+    {
+      "tool": "semgrep",
+      "rule": "detected-facebook-oauth",
+      "path": "strings\\.xml",
+      "status": "potential",
+      "severity": "info",
+      "note": "facebook_app_id / facebook_client_token: the Facebook SDK requires both to be embedded in the app and Meta documents the client token as non-secret. Not the app secret."
+    },
+    {
+      "tool": "semgrep",
+      "rule": "edge-function-wildcard-cors",
+      "status": "potential",
+      "severity": "info",
+      "note": "Edge functions authenticate with the Authorization header (Supabase JWT), not cookies, so a wildcard origin does not let other sites act as the user."
+    },
+    {
+      "tool": "supabase-advisor",
+      "rule": "authenticated_security_definer_function_executable",
+      "status": "potential",
+      "severity": "low",
+      "note": "Reviewed: all 46 admin_* SECURITY DEFINER functions check is_admin()/is_owner() inside the function body (static check in run-db-audit). Revoking EXECUTE from authenticated would still be defence in depth."
+    },
+    {
+      "tool": "semgrep",
+      "rule": "detect-redos",
+      "path": "payments/actions\\.ts",
+      "status": "false_positive",
+      "note": "^[a-zA-Z]\\w*(\\.[a-zA-Z]\\w*)+$: every repetition starts with a literal '.', so the groups cannot overlap and matching is linear. Reviewed 2026-12-11."
+    }
+  ]
+}

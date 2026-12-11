@@ -1,0 +1,29 @@
+{
+  "name": "flixvault-audit",
+  "private": true,
+  "description": "Audit toolkit for the Flixvault repository (tests, performance, security, database). The admin app keeps its own package.json in admin/.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "audit:all": "node audit/scripts/run-all.mjs",
+    "audit:serve": "node audit/scripts/serve-admin.mjs",
+    "audit:tests": "playwright test -c audit/config/playwright.config.ts",
+    "audit:tests:all-browsers": "AUDIT_BROWSERS=chromium,firefox,webkit playwright test -c audit/config/playwright.config.ts",
+    "audit:performance": "node audit/scripts/run-lighthouse.mjs",
+    "audit:security": "npm run audit:semgrep && npm run audit:gitleaks && npm run audit:deps",
+    "audit:semgrep": "bash audit/scripts/run-semgrep.sh",
+    "audit:gitleaks": "bash audit/scripts/run-gitleaks.sh",
+    "audit:deps": "node audit/scripts/run-npm-audit.mjs",
+    "audit:zap": "bash audit/scripts/run-zap.sh baseline",
+    "audit:zap:active": "bash audit/scripts/run-zap.sh active",
+    "audit:db": "node audit/scripts/run-db-audit.mjs",
+    "audit:report": "node audit/scripts/consolidate-report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.8.0"
+  }
+}

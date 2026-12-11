@@ -1,0 +1,213 @@
+name: Audit
+
+# Application audit toolkit (see audit/documentation/README.md).
+#
+# Blocking on pull requests (make these required checks in branch protection):
+#   Audit / secrets     – no NEW secret in the PR's commits (Gitleaks)
+#   Audit / sast        – no NEW high-severity Semgrep finding
+#   Audit / functional  – Playwright tests (Chromium, Firefox, WebKit; desktop, tablet, mobile)
+# Report-only: dependencies, Lighthouse, ZAP baseline (passive), database checks.
+#
+# Nothing here deploys or touches production: the admin app is built and run
+# inside the runner with placeholder Supabase settings, and ZAP only scans that
+# local copy, passively. Existing workflows are unchanged.
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC: full-history secrets scan + full report
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Placeholder backend: points at a closed local port, so CI never reaches Supabase.
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54399
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_audit_placeholder
+
+jobs:
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        env:
+          # PRs: only the PR's own commits, and fail if anything is found.
+          # Schedule / manual: whole history, report only.
+          GITLEAKS_LOG_OPTS: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+          GITLEAKS_FAIL: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+        run: bash audit/scripts/run-gitleaks.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: audit-gitleaks
+          path: audit/reports/gitleaks/
+          if-no-files-found: ignore
+
+  sast:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to the Security tab
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - run: pip install "semgrep==1.189.0"
+      - name: Semgrep
+        env:
+          SEMGREP_BASELINE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: bash audit/scripts/run-semgrep.sh
+      - name: Fail on new high-severity findings
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          r = [x for x in json.load(open("audit/reports/semgrep/semgrep.json"))["results"] if x["extra"]["severity"] == "ERROR"]
+          for x in r:
+              print(f"::error file={x['path']},line={x['start']['line']}::{x['check_id'].split('.')[-1]}: {x['extra']['message'][:200]}")
+          sys.exit(1 if r else 0)
+          PY
+      - uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3.39.6
+        if: always() && hashFiles('audit/reports/semgrep/semgrep.sarif') != ''
+        continue-on-error: true
+        with:
+          sarif_file: audit/reports/semgrep/semgrep.sarif
+          category: semgrep
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: audit-semgrep
+          path: audit/reports/semgrep/
+          if-no-files-found: ignore
+
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            admin/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: admin
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Build admin
+        run: npm run build
+        working-directory: admin
+      - name: Playwright (all browsers and viewports)
+        env:
+          AUDIT_BROWSERS: chromium,firefox,webkit
+          AUDIT_SKIP_BUILD: "1"
+        run: npm run audit:tests
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: audit-playwright
+          path: |
+            audit/reports/playwright/
+            audit/screenshots/
+          if-no-files-found: ignore
+
+  quality:
+    # Report-only: Lighthouse, ZAP passive baseline, database checks, npm audit.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            admin/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: admin
+      - run: npx playwright install --with-deps chromium
+      - name: Dependencies (npm audit)
+        run: npm run audit:deps
+      - name: Database (migrations on a throwaway Postgres + live advisors if configured)
+        env:
+          # Optional repository secrets: a Supabase personal access token (read-only use).
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.AUDIT_SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.AUDIT_SUPABASE_PROJECT_REF }}
+        run: npm run audit:db
+      - name: Lighthouse + ZAP baseline against a local build
+        env:
+          AUDIT_SKIP: tests,semgrep,gitleaks,deps,db
+        run: npm run audit:all
+      - name: Warn on critical dependency vulnerabilities
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for f in glob.glob("audit/reports/dependencies/*.json"):
+              d = json.load(open(f)); v = d.get("metadata", {}).get("vulnerabilities", {})
+              if v.get("critical") or v.get("high"):
+                  print(f"::warning::{d['project']}: {v.get('critical', 0)} critical / {v.get('high', 0)} high npm vulnerabilities (see audit report)")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: audit-quality
+          path: |
+            audit/reports/lighthouse/
+            audit/reports/zap/
+            audit/reports/database/
+            audit/reports/dependencies/
+          if-no-files-found: ignore
+
+  report:
+    needs: [secrets, sast, functional, quality]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: audit-*
+          path: artifacts
+      - name: Collect results
+        run: |
+          mkdir -p audit/reports
+          [ -d artifacts/audit-gitleaks ] && cp -r artifacts/audit-gitleaks audit/reports/gitleaks
+          [ -d artifacts/audit-semgrep ] && cp -r artifacts/audit-semgrep audit/reports/semgrep
+          [ -d artifacts/audit-playwright/reports/playwright ] && cp -r artifacts/audit-playwright/reports/playwright audit/reports/playwright
+          [ -d artifacts/audit-quality ] && cp -r artifacts/audit-quality/. audit/reports/
+          true
+      - name: Consolidated report
+        run: |
+          npm run audit:report
+          {
+            echo "## Audit report"
+            sed -n '/^## Summary/,/^## Findings at a glance/p' audit/reports/audit-report.md | sed '$d'
+            echo "Full report: download the **audit-report** artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: audit-report
+          path: |
+            audit/reports/audit-report.html
+            audit/reports/audit-report.md
+            audit/reports/audit-report.json
+          retention-days: 30

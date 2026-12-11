@@ -1,0 +1,18 @@
+{
+  "$comment": "Pages the audits visit, relative to the base URL. Public pages need no login. productionHosts are never actively scanned.",
+  "productionHosts": ["flixvault-app.vercel.app"],
+  "publicPages": [
+    { "path": "/home", "name": "Home (public website)" },
+    { "path": "/d", "name": "App download page" },
+    { "path": "/privacy", "name": "Privacy policy" },
+    { "path": "/terms", "name": "Terms" },
+    { "path": "/delete-account", "name": "Delete account form" },
+    { "path": "/report-content", "name": "Report content form" },
+    { "path": "/login", "name": "Admin login" }
+  ],
+  "protectedPages": [
+    "/", "/channels", "/channels/new", "/posts", "/posts/new", "/posts/bulk", "/users", "/requests",
+    "/payments", "/plans", "/notifications", "/meta", "/cleanup", "/admins", "/partners", "/approvals"
+  ],
+  "lighthousePages": ["/home", "/d", "/login", "/privacy"]
+}

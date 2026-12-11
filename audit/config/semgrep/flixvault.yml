@@ -1,0 +1,94 @@
+# Project-specific Semgrep rules for Flixvault (Next.js admin + Supabase).
+# Community/registry rules cover generic issues; these cover how this app is built.
+rules:
+  - id: supabase-secret-key-in-client-code
+    message: >-
+      A Supabase secret / service-role key is referenced in code that runs in the
+      browser ("use client" file or NEXT_PUBLIC_ variable). Anyone could read it
+      and bypass Row Level Security. Keep it in server-only code.
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata: { category: security, cwe: "CWE-200", owasp: "A01:2021", confidence: HIGH }
+    patterns:
+      - pattern-inside: |
+          "use client";
+          ...
+      - pattern-either:
+          - pattern: process.env.SUPABASE_SECRET_KEY
+          - pattern: process.env.SUPABASE_SERVICE_ROLE_KEY
+          - pattern-regex: sb_secret_[A-Za-z0-9_-]{8,}
+
+  - id: public-env-var-named-secret
+    message: NEXT_PUBLIC_ variables are bundled into the browser. A name containing SECRET / SERVICE_ROLE / PASSWORD / TOKEN suggests a secret is being exposed.
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata: { category: security, cwe: "CWE-200", confidence: MEDIUM }
+    pattern-regex: process\.env\.NEXT_PUBLIC_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PASSWORD|PRIVATE|TOKEN)[A-Z0-9_]*
+
+  - id: admin-server-action-without-role-check
+    message: >-
+      Exported server action in the admin panel does not call requireAdmin() or
+      requireOwner(). Server actions are public HTTP endpoints; without the check
+      any signed-in user (or anyone, if RLS allows) could call it. Confirm the
+      database enforces access, or add the check.
+    severity: WARNING
+    languages: [typescript]
+    metadata: { category: security, cwe: "CWE-862", owasp: "A01:2021", confidence: MEDIUM }
+    paths:
+      include: ["admin/app/(panel)/**/actions.ts", "admin/app/**/actions.ts"]
+      exclude: ["admin/app/login/**", "admin/app/public-actions/**"]
+    patterns:
+      - pattern: |
+          export async function $F(...) { ... }
+      - pattern-not: |
+          export async function $F(...) { ... await requireAdmin(...); ... }
+      - pattern-not: |
+          export async function $F(...) { ... await requireOwner(...); ... }
+      - pattern-not: |
+          export async function $F(...) { ... const $X = await requireAdmin(...); ... }
+      - pattern-not: |
+          export async function $F(...) { ... const $X = await requireOwner(...); ... }
+
+  - id: react-dangerously-set-inner-html-dynamic
+    message: dangerouslySetInnerHTML with a non-constant value can lead to XSS. Make sure the HTML is sanitised or comes from a trusted constant.
+    severity: WARNING
+    languages: [typescript, javascript]
+    metadata: { category: security, cwe: "CWE-79", owasp: "A03:2021", confidence: LOW }
+    patterns:
+      - pattern: |
+          <$EL dangerouslySetInnerHTML={{__html: $X}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: "..."}} />
+
+  - id: edge-function-service-role-client
+    message: >-
+      Edge Function creates a Supabase client with the service-role key, which
+      bypasses Row Level Security. Every request path must verify the caller
+      (JWT, webhook signature or shared secret) before using it.
+    severity: INFO
+    languages: [typescript]
+    metadata: { category: security, cwe: "CWE-285", confidence: LOW, review: true }
+    paths: { include: ["supabase/functions/**"] }
+    pattern-either:
+      - pattern: createClient($URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, ...)
+      - pattern: createClient($URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!)
+      - pattern: createClient($URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? $D, ...)
+
+  - id: edge-function-wildcard-cors
+    message: Edge Function allows any origin (Access-Control-Allow-Origin "*"). Fine for public, token-authenticated APIs; review for endpoints that rely on cookies.
+    severity: INFO
+    languages: [typescript]
+    metadata: { category: security, cwe: "CWE-942", confidence: LOW, review: true }
+    paths: { include: ["supabase/functions/**"] }
+    pattern-regex: |-
+      ["']Access-Control-Allow-Origin["']\s*:\s*["']\*["']
+
+  - id: open-redirect-from-search-param
+    message: Redirecting to a URL taken from the query string allows open redirects / phishing. Only allow relative paths.
+    severity: WARNING
+    languages: [typescript]
+    metadata: { category: security, cwe: "CWE-601", owasp: "A01:2021", confidence: MEDIUM }
+    pattern-either:
+      - pattern: redirect($P.get(...))
+      - pattern: redirect(searchParams.$X)
+      - pattern: NextResponse.redirect($REQ.nextUrl.searchParams.get(...))
