@@ -240,7 +240,7 @@ body:has(.admin-theme) {
     border: 1px solid var(--color-gray-200);
     border-radius: 14px;
   }
-  .admin-theme .fv-table > table > tbody > tr:not([class*="bg-"]) {
+  .admin-theme .fv-table > table > tbody > tr:not([class^="bg-"], [class*=" bg-"]) {
     background-color: #141418;
   }
   .admin-theme .fv-table > table > tbody > tr > td {

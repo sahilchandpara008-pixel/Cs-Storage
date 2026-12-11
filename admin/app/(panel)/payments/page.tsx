@@ -735,13 +735,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     </Td>
                     <Td actions>
                       {o.status === "approved" ? (
-                        <details className="group relative">
+                        <details className="group relative max-md:w-full">
                           <summary className="inline-flex list-none items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
                             Revoke…
                           </summary>
                           <form
                             action={revokePayment.bind(null, o.id, back)}
-                            className="mt-2 flex w-56 flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2"
+                            className="mt-2 flex w-56 flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2 max-md:w-full"
                           >
                             <Input name="reason" placeholder="Reason (optional)" aria-label="Revoke reason" />
                             <Button variant="danger" type="submit">
@@ -750,13 +750,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                           </form>
                         </details>
                       ) : o.status !== "revoked" ? (
-                        <details className="group relative">
+                        <details className="group relative max-md:w-full">
                           <summary className="inline-flex list-none items-center whitespace-nowrap rounded-lg border border-green-200 bg-white px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50 [&::-webkit-details-marker]:hidden">
                             Mark as paid…
                           </summary>
                           <form
                             action={markPaid.bind(null, o.id, back)}
-                            className="mt-2 flex w-56 flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2"
+                            className="mt-2 flex w-56 flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2 max-md:w-full"
                           >
                             <Input
                               name="utr"

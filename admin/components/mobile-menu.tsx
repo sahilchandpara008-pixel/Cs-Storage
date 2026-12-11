@@ -25,7 +25,6 @@ export function MobileMenu({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const items = groups.flatMap((g) => g.items);
-  const current = items.find((i) => isActive(pathname, i.href));
   const waiting = items.reduce((n, i) => n + (i.badge ?? 0), 0);
 
   // Close with the Back/Escape key and stop the page scrolling behind it.
@@ -53,11 +52,11 @@ export function MobileMenu({
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        {current?.label ?? "Menu"}
+        Menu
         {waiting > 0 && (
           <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-ink-900">
             {waiting}
-            <span className="sr-only"> waiting</span>
+            <span className="sr-only"> waiting in total</span>
           </span>
         )}
       </button>
