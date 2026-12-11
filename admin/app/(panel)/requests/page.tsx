@@ -108,7 +108,7 @@ export default async function RequestsPage({
         </label>
         <div className="flex items-center gap-3">
           <Button type="submit">Apply</Button>
-          <Link href="/requests" className="text-sm font-medium text-gray-500 hover:text-gray-800">
+          <Link href="/requests" className="text-sm font-medium text-gray-500 hover:text-gray-800 max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:px-2">
             Reset
           </Link>
         </div>

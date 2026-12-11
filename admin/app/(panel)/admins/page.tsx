@@ -45,17 +45,17 @@ export default async function AdminsPage({
             <tbody className="divide-y divide-gray-100">
               {admins.map((a) => (
                 <tr key={a.user_id}>
-                  <Td className="font-medium">{a.email}</Td>
-                  <Td>{a.role === "owner" ? <Badge tone="red">Owner</Badge> : <Badge>Content admin</Badge>}</Td>
-                  <Td className="text-xs text-gray-600">
+                  <Td className="font-medium" main>{a.email}</Td>
+                  <Td side>{a.role === "owner" ? <Badge tone="red">Owner</Badge> : <Badge>Content admin</Badge>}</Td>
+                  <Td className="text-xs text-gray-600" label="Channels">
                     {a.role === "owner"
                       ? "All"
                       : a.channel_ids.length === 0
                         ? "All channels"
                         : a.channel_ids.map((id) => channelName.get(id) ?? "?").join(", ")}
                   </Td>
-                  <Td className="whitespace-nowrap">{formatDate(a.created_at)}</Td>
-                  <Td className="text-right">
+                  <Td className="whitespace-nowrap" label="Added">{formatDate(a.created_at)}</Td>
+                  <Td className="text-right" actions>
                     {a.user_id !== user.id && (
                       <form action={removeAdmin.bind(null, a.user_id)}>
                         <button className="text-sm text-red-700 hover:underline">Remove</button>

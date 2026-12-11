@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { inter, spaceGrotesk } from "@/app/fonts";
+import { MobileMenu } from "@/components/mobile-menu";
 import { Breadcrumb, Nav, type NavGroup } from "@/components/nav";
 
 // Small outlined button for the dark sidebar.
@@ -36,14 +37,12 @@ export function AdminShell({
 }) {
   return (
     <div className={`admin-theme ${inter.variable} ${spaceGrotesk.variable} min-h-screen`}>
-      <aside className="bg-[#0f0f12] md:border-r md:border-[#1f1f25] md:fixed md:inset-y-0 md:left-0 md:z-20 md:flex md:w-60 md:flex-col">
+      <aside className="bg-[#0f0f12] max-md:sticky max-md:top-0 max-md:z-30 max-md:border-b max-md:border-[#1f1f25] md:border-r md:border-[#1f1f25] md:fixed md:inset-y-0 md:left-0 md:z-20 md:flex md:w-60 md:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:border-b md:border-[#1f1f25] md:px-5 md:py-5">
           <Logo />
-          <form action={signOut} className="md:hidden">
-            <button className={darkButton}>Sign out</button>
-          </form>
+          <MobileMenu groups={groups} email={email} isOwner={isOwner} signOut={signOut} />
         </div>
-        <div className="md:flex-1 md:overflow-y-auto md:pt-4">
+        <div className="max-md:hidden md:flex-1 md:overflow-y-auto md:pt-4">
           <Nav groups={groups} />
         </div>
         <div className="hidden items-center gap-3 border-t border-[#1f1f25] px-4 py-3 md:flex">

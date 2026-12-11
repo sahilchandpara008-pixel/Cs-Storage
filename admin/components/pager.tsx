@@ -29,7 +29,7 @@ export function Pager({
   const from = total === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(total, page * size);
   const btn =
-    "inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium ring-1 ring-gray-300 transition-colors";
+    "inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium ring-1 ring-gray-300 transition-colors max-md:min-h-10";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
@@ -40,7 +40,7 @@ export function Pager({
               key={n}
               href={href({ per: String(n), page: "1" })}
               aria-current={n === size ? "true" : undefined}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium tabular-nums ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium tabular-nums max-md:inline-flex max-md:min-h-10 max-md:min-w-10 max-md:items-center max-md:justify-center ${
                 n === size ? "bg-gray-900 font-semibold text-gray-50" : "text-gray-600 hover:bg-gray-100"
               }`}
             >

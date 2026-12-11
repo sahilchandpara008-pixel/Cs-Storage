@@ -53,7 +53,7 @@ const REPORT_LABEL: Record<string, string> = {
 
 function Toggle({ on }: { on: boolean }) {
   return (
-    <label className="relative inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-700">
+    <label className="relative inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-700 max-md:min-h-10">
       <input type="checkbox" name="enabled" defaultChecked={on} className="peer sr-only" />
       <span className="relative h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-brand-500 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
       <span className="peer-checked:hidden">Off</span>
@@ -199,7 +199,7 @@ export function PushAuto({
         {rows.length === 0 ? (
           <p className="text-sm text-gray-500">No automatic messages delivered in the last 7 days yet.</p>
         ) : (
-          <Table>
+          <Table compact>
             <thead>
               <tr>
                 <Th>Message</Th>
@@ -212,17 +212,17 @@ export function PushAuto({
             <tbody className="divide-y divide-gray-200">
               {rows.map((r) => (
                 <tr key={r.kind}>
-                  <Td className="font-semibold text-gray-900">{REPORT_LABEL[r.kind] ?? r.kind}</Td>
-                  <Td className="tabular-nums">{r.sent}</Td>
-                  <Td className="whitespace-nowrap tabular-nums">
+                  <Td className="font-semibold text-gray-900" main>{REPORT_LABEL[r.kind] ?? r.kind}</Td>
+                  <Td className="tabular-nums" label="Sent">{r.sent}</Td>
+                  <Td className="whitespace-nowrap tabular-nums" label="Tapped">
                     {r.opened}{" "}
                     <span className="text-xs text-gray-500">
                       ({r.sent > 0 ? Math.round((r.opened / r.sent) * 100) : 0}
                       %)
                     </span>
                   </Td>
-                  <Td className="tabular-nums">{r.kind === "payment_approved" ? "—" : r.paid}</Td>
-                  <Td className="tabular-nums font-semibold text-gray-900">
+                  <Td className="tabular-nums" label="Paid within 24 h">{r.kind === "payment_approved" ? "—" : r.paid}</Td>
+                  <Td className="tabular-nums font-semibold text-gray-900" label="Money from it">
                     {r.kind === "payment_approved" ? "—" : inr(Number(r.revenue))}
                   </Td>
                 </tr>
@@ -439,9 +439,9 @@ export function PushAuto({
               <tbody className="divide-y divide-gray-200">
                 {data.channels.map((c) => (
                   <tr key={c.id}>
-                    <Td className="font-semibold text-gray-900">{c.name}</Td>
-                    <Td className="tabular-nums">{c.members}</Td>
-                    <Td>
+                    <Td className="font-semibold text-gray-900" main>{c.name}</Td>
+                    <Td className="tabular-nums" label="Members">{c.members}</Td>
+                    <Td label="Tell about new videos">
                       <form action={saveChannelMode.bind(null, c.id)} className="flex flex-wrap items-center gap-2">
                         <Select name="mode" defaultValue={c.mode ?? "default"} className="w-56!">
                           <option value="default">Default ({defaultLabel})</option>

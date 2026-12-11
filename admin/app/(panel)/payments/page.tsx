@@ -365,7 +365,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             </p>
           </Card>
         </div>
-        <Table>
+        <Table compact>
           <thead>
             <tr>
               <Th>Plan</Th>
@@ -383,19 +383,19 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <tbody className="divide-y divide-gray-100">
             {rows.map((r) => (
               <tr key={r.plan_id}>
-                <Td>
+                <Td main>
                   <p className="font-medium">{r.plan_name}</p>
                   {!r.active && <Badge>Inactive</Badge>}
                 </Td>
-                <Td>₹{r.price_inr}</Td>
-                <Td className="text-lg font-bold">{r.purchases}</Td>
-                <Td>{r.buyers}</Td>
-                <Td>{r.repeat_buyers}</Td>
-                <Td className="font-semibold">₹{rupees(Number(r.revenue_paise))}</Td>
-                <Td>{r.pending}</Td>
-                <Td>{r.failed}</Td>
-                <Td className="whitespace-nowrap text-xs">{formatDate(r.last_purchase_at)}</Td>
-                <Td>
+                <Td side>₹{r.price_inr}</Td>
+                <Td className="text-lg font-bold" label="Purchases">{r.purchases}</Td>
+                <Td label="Buyers">{r.buyers}</Td>
+                <Td label="Bought again">{r.repeat_buyers}</Td>
+                <Td className="font-semibold" label="Revenue">₹{rupees(Number(r.revenue_paise))}</Td>
+                <Td label="Pending">{r.pending}</Td>
+                <Td label="Failed / cancelled">{r.failed}</Td>
+                <Td className="whitespace-nowrap text-xs" label="Last purchase">{formatDate(r.last_purchase_at)}</Td>
+                <Td actions>
                   <Link
                     className="text-sm text-brand-700 underline"
                     href={query(
@@ -470,7 +470,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             {buyers.map((b) => (
               <Card key={b.user_id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="max-md:min-w-0 max-md:max-w-full max-md:[overflow-wrap:anywhere]">
                     <p className="font-semibold">
                       {b.display_name ?? "—"}{" "}
                       {b.purchases > 1 ? (
@@ -612,7 +612,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           {dateInputs}
           <div className="flex items-center gap-3">
             <Button type="submit">Apply</Button>
-            <Link href="/payments" className="text-sm font-medium text-gray-500 hover:text-gray-800">
+            <Link href="/payments" className="text-sm font-medium text-gray-500 hover:text-gray-800 max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:px-2">
               Reset
             </Link>
           </div>
@@ -663,7 +663,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 const open = o.status === "initiated" || o.status === "pending";
                 return (
                   <tr key={o.id} className={open && o.upi_response ? "bg-amber-50/60" : ""}>
-                    <Td>
+                    <Td main>
                       <p className="font-mono text-xs font-semibold" title={`Order id ${o.id}`}>
                         {o.reference}
                       </p>
@@ -674,7 +674,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                         {formatDate(o.created_at)}
                       </p>
                     </Td>
-                    <Td>
+                    <Td label="User">
                       <p className="font-medium">{o.display_name ?? "—"}</p>
                       <p className="text-xs text-gray-500">{o.email ?? "Guest"}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -692,11 +692,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                         )}
                       </div>
                     </Td>
-                    <Td>
+                    <Td side>
                       <p className="whitespace-nowrap font-semibold tabular-nums">₹{rupees(o.amount_paise)}</p>
                       <p className="text-xs text-gray-500">{o.plan_name}</p>
                     </Td>
-                    <Td>
+                    <Td label="Status">
                       <OrderStatus status={o.status} />
                       {o.admin_test && (
                         <span className="ml-1">
@@ -717,7 +717,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                         </p>
                       )}
                     </Td>
-                    <Td>
+                    <Td label="UTR / UPI">
                       <p className="font-mono text-xs">{o.txn_id ?? "—"}</p>
                       {o.verification_source && <p className="text-xs text-gray-500">{o.verification_source}</p>}
                       {o.reviewed_by_email && <p className="text-xs text-gray-400">by {o.reviewed_by_email}</p>}
@@ -733,7 +733,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                       )}
                       {o.report_count > 1 && <p className="text-[10px] text-gray-400">{o.report_count} answers</p>}
                     </Td>
-                    <Td>
+                    <Td actions>
                       {o.status === "approved" ? (
                         <details className="group relative">
                           <summary className="inline-flex list-none items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">

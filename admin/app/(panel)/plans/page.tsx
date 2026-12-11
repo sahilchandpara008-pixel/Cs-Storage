@@ -278,10 +278,10 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                 </Button>
               </div>
               <details className="group mt-2">
-                <summary className="inline-flex list-none items-center gap-2 text-xs text-gray-500 [&::-webkit-details-marker]:hidden">
-                  <span className="font-medium text-brand-700 group-open:hidden">Edit perks</span>
+                <summary className="inline-flex list-none items-center gap-2 text-xs text-gray-500 max-md:flex max-md:min-h-10 max-md:max-w-full [&::-webkit-details-marker]:hidden">
+                  <span className="font-medium text-brand-700 group-open:hidden max-md:shrink-0 max-md:whitespace-nowrap">Edit perks</span>
                   <span className="hidden font-medium text-brand-700 group-open:inline">Hide perks</span>
-                  <span className="truncate group-open:hidden">
+                  <span className="truncate group-open:hidden max-md:min-w-0">
                     {p.perks.length ? p.perks.join(" · ") : "No perks yet"}
                   </span>
                 </summary>

@@ -365,7 +365,7 @@ export default async function Dashboard({
           {report.length === 0 ? (
             <Empty>No installs in this range.</Empty>
           ) : (
-            <Table>
+            <Table compact>
               <thead>
                 <tr>
                   <Th>Source</Th>
@@ -378,17 +378,17 @@ export default async function Dashboard({
               <tbody className="divide-y divide-gray-100">
                 {report.map((r) => (
                   <tr key={`${r.source}-${r.campaign}`}>
-                    <Td>
+                    <Td main>
                       {r.source === "meta" || r.source === "ads" ? (
                         <SourceBadge source="ads" />
                       ) : (
                         <span className="capitalize">{r.source}</span>
                       )}
                     </Td>
-                    <Td>{r.campaign || "—"}</Td>
-                    <Td className="text-right tabular-nums">{r.installs}</Td>
-                    <Td className="text-right tabular-nums">{r.registrations}</Td>
-                    <Td className="text-right tabular-nums">{r.buyers}</Td>
+                    <Td side>{r.campaign || "—"}</Td>
+                    <Td className="text-right tabular-nums" label="Installs">{r.installs}</Td>
+                    <Td className="text-right tabular-nums" label="Logged in">{r.registrations}</Td>
+                    <Td className="text-right tabular-nums" label="Buyers">{r.buyers}</Td>
                   </tr>
                 ))}
               </tbody>

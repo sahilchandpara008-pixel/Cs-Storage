@@ -53,7 +53,7 @@ const buttonStyles = {
 type Variant = keyof typeof buttonStyles;
 
 const buttonBase =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 max-md:min-h-10 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Button({
   variant = "primary",
@@ -116,7 +116,7 @@ export function Select({ className = "", ...props }: ComponentProps<"select">) {
 
 // Small secondary action used on media cards (labels, buttons, links).
 export const smallAction =
-  "inline-flex cursor-pointer items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 max-md:min-h-10 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 const badgeTones = {
   gray: "bg-gray-100 text-gray-800",
@@ -168,9 +168,12 @@ export function SourceBadge({ source }: { source: string }) {
   return source === "ads" ? <Badge tone="purple">Ads</Badge> : <Badge tone="blue">Organic</Badge>;
 }
 
-export function Table({ children }: { children: ReactNode }) {
+// On phones (below md) the "fv-table" styles in globals.css show each row as
+// a card; Td's label/main/side/actions place the cells. Desktop is unchanged.
+// compact: on phones the labelled cells (short numbers) sit side by side.
+export function Table({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   return (
-    <div className="min-w-0 max-w-full overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className={`fv-table ${compact ? "fv-compact " : ""}min-w-0 max-w-full overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm`}>
       <table className="w-full divide-y divide-gray-200 text-left text-sm">{children}</table>
     </div>
   );
@@ -184,8 +187,35 @@ export function Th({ children, className = "" }: { children?: ReactNode; classNa
   );
 }
 
-export function Td({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <td className={`px-4 py-3 align-middle text-gray-700 ${className}`}>{children}</td>;
+// label: shown before the value on phones. main: the card's title (top left).
+// side: top right of the card (amount / status). actions: buttons row at the
+// bottom of the card. None of these change the desktop table.
+export function Td({
+  children,
+  className = "",
+  label,
+  main,
+  side,
+  actions,
+}: {
+  children?: ReactNode;
+  className?: string;
+  label?: string;
+  main?: boolean;
+  side?: boolean;
+  actions?: boolean;
+}) {
+  return (
+    <td
+      className={`px-4 py-3 align-middle text-gray-700 ${className}`}
+      data-label={label}
+      data-main={main ? "" : undefined}
+      data-side={side ? "" : undefined}
+      data-actions={actions ? "" : undefined}
+    >
+      {children}
+    </td>
+  );
 }
 
 export function Empty({ children, icon = "○" }: { children: ReactNode; icon?: string }) {
@@ -220,7 +250,7 @@ export function SegmentTabs({
           key={t.href}
           href={t.href}
           aria-current={t.active ? "page" : undefined}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors max-md:inline-flex max-md:min-h-10 max-md:items-center ${
             t.active ? "bg-gray-900 font-semibold text-gray-50" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           }`}
         >

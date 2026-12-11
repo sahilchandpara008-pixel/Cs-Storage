@@ -106,7 +106,7 @@ export function Breadcrumb({ groups }: { groups: NavGroup[] }) {
           <span aria-hidden="true" className="mx-2 text-gray-300">
             /
           </span>
-          <Link href={current.href} className="font-medium text-gray-700 hover:text-brand-700">
+          <Link href={current.href} className="font-medium text-gray-700 hover:text-brand-700 max-md:inline-block max-md:py-3">
             {current.label}
           </Link>
         </>

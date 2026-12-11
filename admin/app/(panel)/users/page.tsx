@@ -190,7 +190,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               </Link>
             </div>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[480px] text-sm">
+              <table className="w-full min-w-[480px] text-sm max-md:min-w-0 max-md:text-xs">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
                     <th className="py-1.5 pr-3 font-semibold">Plan</th>
@@ -236,14 +236,14 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <tbody className="divide-y divide-gray-100">
               {requests.map((r) => (
                 <tr key={r.id} className="bg-amber-50/60">
-                  <Td>
+                  <Td main>
                     <p className="font-medium">{r.display_name}</p>
                     <p className="text-xs text-gray-500">{r.email}</p>
                   </Td>
-                  <Td><SourceBadge source={r.source} /></Td>
-                  <Td><Badge tone="amber">👑 {r.plan_name}</Badge></Td>
-                  <Td className="whitespace-nowrap">{formatDate(r.created_at)}</Td>
-                  <Td className="text-right">
+                  <Td side><SourceBadge source={r.source} /></Td>
+                  <Td label="Requested"><Badge tone="amber">👑 {r.plan_name}</Badge></Td>
+                  <Td className="whitespace-nowrap" label="When">{formatDate(r.created_at)}</Td>
+                  <Td className="text-right" actions>
                     <div className="flex justify-end gap-2">
                       <form action={grantPremium.bind(null, r.user_id, back)}>
                         <input type="hidden" name="plan" value={r.plan_code} />
@@ -292,7 +292,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </label>
         <div className="flex items-center gap-3">
           <Button type="submit">Apply</Button>
-          <Link href="/users" className="text-sm font-medium text-gray-500 hover:text-gray-800">
+          <Link href="/users" className="text-sm font-medium text-gray-500 hover:text-gray-800 max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:px-2">
             Reset
           </Link>
         </div>
@@ -322,15 +322,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <tbody className="divide-y divide-gray-100">
             {users.map((u) => (
               <tr key={u.id}>
-                <Td>
+                <Td main>
                   <p className="font-medium">{u.display_name}</p>
                   <p className="text-xs text-gray-500">{u.is_guest ? "Guest" : u.email}</p>
                 </Td>
-                <Td>
+                <Td side>
                   <SourceBadge source={u.source} />
                   {u.campaign && <p className="mt-1 text-xs text-gray-500">{u.campaign}</p>}
                 </Td>
-                <Td>
+                <Td label="Plan">
                   {u.plan_name ? (
                     <>
                       <Badge tone="amber">👑 {u.plan_name}</Badge>
@@ -340,7 +340,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <span className="text-gray-400">Free</span>
                   )}
                 </Td>
-                <Td className="whitespace-nowrap">
+                <Td className="whitespace-nowrap" label="Paid">
                   {u.purchases ? (
                     <>
                       <p className="font-semibold tabular-nums">{inr(u.spent_paise ?? 0)}</p>
@@ -353,7 +353,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <span className="text-xs text-gray-400">—</span>
                   )}
                 </Td>
-                <Td>
+                <Td label="Ads content">
                   {u.ads_content ? (
                     <Badge tone="purple">Yes · Meta ad install</Badge>
                   ) : (
@@ -362,8 +362,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     </span>
                   )}
                 </Td>
-                <Td className="whitespace-nowrap">{formatDate(u.created_at)}</Td>
-                <Td>
+                <Td className="whitespace-nowrap" label="Joined">{formatDate(u.created_at)}</Td>
+                <Td actions>
                   {u.is_guest ? (
                     <span className="text-xs text-gray-400">Must log in first</span>
                   ) : (

@@ -79,7 +79,7 @@ function Tabs({ tab }: { tab: string }) {
           key={k}
           href={k === "send" ? "/notifications" : `/notifications?tab=${k}`}
           aria-current={k === tab ? "page" : undefined}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${k === tab ? "bg-gray-900 font-semibold text-gray-50" : "text-gray-600 hover:bg-gray-100"}`}
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium max-md:inline-flex max-md:min-h-10 max-md:items-center ${k === tab ? "bg-gray-900 font-semibold text-gray-50" : "text-gray-600 hover:bg-gray-100"}`}
         >
           {l}
         </Link>
@@ -203,12 +203,12 @@ export default async function NotificationsPage({
               <tbody className="divide-y divide-gray-200">
                 {messages.map((m) => (
                   <tr key={m.id}>
-                    <Td className="whitespace-nowrap">{when(m.sent_at ?? m.scheduled_at)}</Td>
-                    <Td>
+                    <Td className="whitespace-nowrap" label="When">{when(m.sent_at ?? m.scheduled_at)}</Td>
+                    <Td main>
                       <p className="font-semibold text-gray-900">{m.title}</p>
                       {m.body && <p className="max-w-md truncate text-xs text-gray-500">{m.body}</p>}
                     </Td>
-                    <Td>
+                    <Td label="To">
                       {m.kind === "manual"
                         ? (AUDIENCE_LABEL[m.audience] ?? m.audience)
                         : m.kind === "new_videos"
@@ -219,12 +219,12 @@ export default async function NotificationsPage({
                             ? "1 phone"
                             : "1 person"}
                     </Td>
-                    <Td>
+                    <Td label="Type">
                       <Badge tone={m.kind === "manual" ? "blue" : m.kind === "new_videos" ? "gray" : "green"}>
                         {KIND_LABEL[m.kind] ?? m.kind}
                       </Badge>
                     </Td>
-                    <Td>
+                    <Td side>
                       {m.status === "scheduled" ? (
                         <Badge tone="amber">Scheduled</Badge>
                       ) : m.status === "sending" ? (
@@ -235,14 +235,14 @@ export default async function NotificationsPage({
                         <Badge tone="green">Sent</Badge>
                       )}
                     </Td>
-                    <Td className="whitespace-nowrap tabular-nums">
+                    <Td className="whitespace-nowrap tabular-nums" label="Sent">
                       {m.status === "scheduled" || m.status === "cancelled" ? "—" : `${m.sent} / ${m.recipients}`}
                       {m.failed > 0 && <span className="ml-1 text-xs text-red-700">({m.failed} failed)</span>}
                     </Td>
-                    <Td className="whitespace-nowrap tabular-nums">
+                    <Td className="whitespace-nowrap tabular-nums" label="Tapped">
                       {m.sent > 0 ? `${m.opened} (${((m.opened / m.sent) * 100).toFixed(1)}%)` : "—"}
                     </Td>
-                    <Td>
+                    <Td actions>
                       {m.status === "scheduled" && (
                         <form action={cancelPush.bind(null, m.id)}>
                           <Button type="submit" variant="danger" className="whitespace-nowrap">

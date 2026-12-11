@@ -81,10 +81,10 @@ export default async function CleanupPage({ searchParams }: { searchParams: Prom
                   <tbody className="divide-y divide-gray-200">
                     {d.unused.map((r) => (
                       <tr key={r.id}>
-                        <Td>
+                        <Td side>
                           <input type="checkbox" name="ids" value={r.id} aria-label={`Select ${r.title}`} className="accent-brand-500" />
                         </Td>
-                        <Td>
+                        <Td main>
                           <div className="flex items-center gap-3">
                             {r.thumb ? (
                               // eslint-disable-next-line @next/next/no-img-element
@@ -95,12 +95,12 @@ export default async function CleanupPage({ searchParams }: { searchParams: Prom
                             <span className="font-semibold text-gray-900">{r.title}</span>
                           </div>
                         </Td>
-                        <Td className="whitespace-nowrap tabular-nums">{size(r.size)}</Td>
-                        <Td className="whitespace-nowrap">{day(r.uploaded)}</Td>
-                        <Td>
+                        <Td className="whitespace-nowrap tabular-nums" label="Size">{size(r.size)}</Td>
+                        <Td className="whitespace-nowrap" label="Uploaded">{day(r.uploaded)}</Td>
+                        <Td label="Why unused">
                           <Badge tone={r.reason === "Not used by any post" ? "gray" : "amber"}>{r.reason}</Badge>
                         </Td>
-                        <Td>
+                        <Td actions>
                           <span className="[&>button]:whitespace-nowrap">
                             <DeleteButtonOne id={r.id} title={r.title} />
                           </span>

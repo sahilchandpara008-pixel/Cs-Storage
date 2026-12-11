@@ -247,7 +247,7 @@ export default async function ChannelsPage({ searchParams }: { searchParams: Pro
           <Button type="submit">Apply</Button>
           <Link
             href={view === "requests" ? "/channels?view=requests" : "/channels"}
-            className="text-sm font-medium text-gray-500 hover:text-gray-800"
+            className="text-sm font-medium text-gray-500 hover:text-gray-800 max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:px-2"
           >
             Reset
           </Link>
@@ -342,13 +342,13 @@ export default async function ChannelsPage({ searchParams }: { searchParams: Pro
               const cr = creators.get(c.id);
               return (
                 <tr key={c.id} className="hover:bg-gray-50">
-                  <Td>
+                  <Td main>
                     <Link href={`/channels/${c.id}`} className="font-medium text-gray-900 hover:text-brand-700">
                       {c.name}
                     </Link>
                     {c.category && <p className="text-xs text-gray-500">{c.category}</p>}
                   </Td>
-                  <Td>
+                  <Td label="Created by">
                     {!cr?.email && !cr?.display_name ? (
                       <span className="text-xs text-gray-500">Admin panel</span>
                     ) : (
@@ -361,14 +361,14 @@ export default async function ChannelsPage({ searchParams }: { searchParams: Pro
                       </>
                     )}
                   </Td>
-                  <Td><AudienceBadge audience={c.audience} /></Td>
-                  <Td>
+                  <Td label="Audience"><AudienceBadge audience={c.audience} /></Td>
+                  <Td side>
                     {c.review_status === "rejected" ? <Badge tone="red">Rejected</Badge> : <StatusBadge status={c.status} />}
                   </Td>
-                  <Td className="text-right tabular-nums">{c.members_count}</Td>
-                  <Td className="text-right tabular-nums">{c.channel_folders[0]?.count ?? 0}</Td>
-                  <Td className="text-right tabular-nums">{c.posts[0]?.count ?? 0}</Td>
-                  <Td className="whitespace-nowrap text-xs text-gray-600">{formatDate(c.created_at)}</Td>
+                  <Td className="text-right tabular-nums" label="Members">{c.members_count}</Td>
+                  <Td className="text-right tabular-nums" label="Folders">{c.channel_folders[0]?.count ?? 0}</Td>
+                  <Td className="text-right tabular-nums" label="Posts">{c.posts[0]?.count ?? 0}</Td>
+                  <Td className="whitespace-nowrap text-xs text-gray-600" label="Created">{formatDate(c.created_at)}</Td>
                 </tr>
               );
             })}

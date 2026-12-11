@@ -24,7 +24,7 @@ export function DatePresets({
             key={p.key}
             href={href(p.from, p.to)}
             aria-current={active ? "true" : undefined}
-            className={`rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors ${
+            className={`rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:px-3.5 ${
               active
                 ? "bg-brand-500 font-semibold text-ink-900 ring-brand-500"
                 : "bg-white text-gray-700 ring-gray-200 hover:bg-gray-50 hover:ring-gray-300"

@@ -160,7 +160,7 @@ export default async function PostsPage({
               const hidden = hiddenReason(p, now);
               return (
                 <tr key={p.id} className="hover:bg-gray-50">
-                  <Td>
+                  <Td main>
                     <Link href={`/posts/${p.id}`} className="flex items-center gap-3 font-medium text-gray-900 hover:text-brand-700">
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -177,17 +177,17 @@ export default async function PostsPage({
                       {p.title}
                     </Link>
                   </Td>
-                  <Td>
+                  <Td label="Channel">
                     {p.channels?.name}
                     {p.channel_folders && <span className="text-gray-500"> › {p.channel_folders.name}</span>}
                   </Td>
-                  <Td><AudienceBadge audience={p.audience} /></Td>
-                  <Td>{hidden ? <Badge tone={hidden.tone}>{hidden.text}</Badge> : <StatusBadge status={p.status} />}</Td>
-                  <Td>
+                  <Td label="Audience"><AudienceBadge audience={p.audience} /></Td>
+                  <Td side>{hidden ? <Badge tone={hidden.tone}>{hidden.text}</Badge> : <StatusBadge status={p.status} />}</Td>
+                  <Td label="Media">
                     {p.post_items.length} {premium > 0 && <Badge tone="amber">👑 {premium}</Badge>}
                   </Td>
-                  <Td className="text-right tabular-nums">{p.view_count}</Td>
-                  <Td className="whitespace-nowrap">{formatDate(p.published_at)}</Td>
+                  <Td className="text-right tabular-nums" label="Views">{p.view_count}</Td>
+                  <Td className="whitespace-nowrap" label="Publish time">{formatDate(p.published_at)}</Td>
                 </tr>
               );
             })}

@@ -256,17 +256,17 @@ export default async function MetaPage({
           <tbody className="divide-y divide-gray-100">
             {list.map((e) => (
               <tr key={e.id}>
-                <Td className="font-medium">{e.event_name}</Td>
-                <Td className="text-xs text-gray-600">{e.email ?? "—"}</Td>
-                <Td>{e.value != null ? `₹${Number(e.value).toFixed(2)}` : "—"}</Td>
-                <Td>
+                <Td className="font-medium" main>{e.event_name}</Td>
+                <Td className="text-xs text-gray-600" label="User">{e.email ?? "—"}</Td>
+                <Td label="Value">{e.value != null ? `₹${Number(e.value).toFixed(2)}` : "—"}</Td>
+                <Td side>
                   <StatusBadge status={e.status} />
                   {e.attempts > 1 && <p className="mt-1 text-xs text-gray-400">{e.attempts} tries</p>}
                 </Td>
-                <Td>
+                <Td label="Meta's answer">
                   <code className="block max-w-72 break-all text-[11px] text-gray-600">{e.response ?? "—"}</code>
                 </Td>
-                <Td className="whitespace-nowrap text-xs text-gray-600">{formatDate(e.created_at)}</Td>
+                <Td className="whitespace-nowrap text-xs text-gray-600" label="Time">{formatDate(e.created_at)}</Td>
               </tr>
             ))}
           </tbody>
