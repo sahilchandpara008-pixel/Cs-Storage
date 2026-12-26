@@ -2051,5 +2051,39 @@ update public.payment_orders set status = 'approved' where id = 'a0000000-0000-0
 select t.ok(exists (select 1 from public.google_ads_events where event_key = 'purchase:a0000000-0000-0000-0000-0000000000a1'),
             'google: once turned on, an approved payment is queued as a purchase');
 update public.google_ads_settings set send_purchases = false, enabled = false where id = 1;
+-- Admin: view numbers per post.
+reset role;
+insert into public.analytics_events (install_id, event, content_id, view_id)
+select '30000000-0000-0000-0000-000000000005', 'preview_view', '20000000-0000-0000-0000-000000000004', gen_random_uuid()
+  from generate_series(1, 3);
+insert into public.analytics_events (install_id, event, content_id, view_id)
+values ('30000000-0000-0000-0000-000000000006', 'preview_view', '20000000-0000-0000-0000-000000000004', gen_random_uuid());
+create temp table pv_expect as
+select (select count(*) from public.analytics_events where content_id = '20000000-0000-0000-0000-000000000004' and event = 'preview_view') pv,
+       (select count(distinct install_id) from public.analytics_events where content_id = '20000000-0000-0000-0000-000000000004'
+           and event in ('content_view', 'preview_view')) viewers,
+       (select view_count from public.posts where id = '20000000-0000-0000-0000-000000000004') full_views,
+       (select channel_id from public.posts where id = '20000000-0000-0000-0000-000000000004') channel_id;
+grant select on pv_expect to authenticated;
+set role authenticated;
+select t.act_as('owner');
+select t.ok((select s.previews = e.pv and s.viewers = e.viewers and s.last7 >= e.pv
+               from public.admin_post_view_stats(array['20000000-0000-0000-0000-000000000004']::uuid[]) s, pv_expect e),
+            'post views: previews, viewers and last 7 days per post');
+select t.ok((select (v->>'full_views')::bigint = e.full_views and (v->>'previews')::bigint = e.pv
+                    and (v->>'viewers')::bigint = e.viewers and jsonb_array_length(v->'daily') = 30
+                    and (select sum((d->>'previews')::int) from jsonb_array_elements(v->'daily') d) = e.pv
+               from (select public.admin_post_views('20000000-0000-0000-0000-000000000004') v) x, pv_expect e),
+            'post views: one post has totals and 30 days of daily numbers');
+select t.act_as('content_admin');
+select t.ok((select count(*) from public.admin_post_view_stats(array['20000000-0000-0000-0000-000000000004']::uuid[]))
+              = (select case when channel_id = '10000000-0000-0000-0000-000000000002' then 1 else 0 end from pv_expect),
+            'post views: content admins see only their channels');
+select t.act_as('ads_user');
+select t.fails($$select * from public.admin_post_view_stats(array['20000000-0000-0000-0000-000000000004']::uuid[])$$,
+               'app users cannot read post view numbers');
+select t.fails($$select public.admin_post_views('20000000-0000-0000-0000-000000000004')$$,
+               'app users cannot read a post''s view numbers');
+reset role;
 \echo
 \echo 'All tests passed.'

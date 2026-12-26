@@ -32,6 +32,8 @@ type Row = {
   post_items: { is_premium: boolean; thumb_key: string | null; position: number; processing_status: string }[];
 };
 
+type ViewStats = { post_id: string; previews: number; viewers: number; last7: number };
+
 // Why a published post isn't live in the app yet (the database hides it).
 function hiddenReason(p: Row, now: number) {
   if (p.status !== "published") return null;
@@ -76,6 +78,17 @@ export default async function PostsPage({
   if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   const { data, error: loadError } = await query;
   const rows = (data ?? []) as unknown as Row[];
+
+  // Previews, viewers (different phones) and last-7-day plays for these posts.
+  const { data: statRows } = rows.length
+    ? await supabase.rpc("admin_post_view_stats", { p_ids: rows.map((r) => r.id) })
+    : { data: [] };
+  const stats = new Map(((statRows ?? []) as ViewStats[]).map((s) => [s.post_id, s]));
+  const stat = (id: string, k: "previews" | "viewers" | "last7") => Number(stats.get(id)?.[k] ?? 0);
+  if (sp.sort === "previews" || sp.sort === "viewers" || sp.sort === "last7") {
+    const k = sp.sort;
+    rows.sort((a, b) => stat(b.id, k) - stat(a.id, k));
+  }
 
   const now = Date.now();
 
@@ -130,7 +143,10 @@ export default async function PostsPage({
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="published">Latest published</option>
-          <option value="views">Most views</option>
+          <option value="views">Most full views</option>
+          <option value="previews">Most previews</option>
+          <option value="viewers">Most viewers</option>
+          <option value="last7">Most views this week</option>
           <option value="title">Title A–Z</option>
         </Select>
         <Input type="date" name="from" defaultValue={isDate(sp.from) ? sp.from : ""} aria-label="Uploaded from" title="Uploaded from" />
@@ -149,7 +165,10 @@ export default async function PostsPage({
               <Th>Audience</Th>
               <Th>Status</Th>
               <Th>Media</Th>
-              <Th className="text-right">Views</Th>
+              <Th className="text-right px-2!">Full views</Th>
+              <Th className="text-right px-2!">Previews</Th>
+              <Th className="text-right px-2!">Viewers</Th>
+              <Th className="text-right px-2!">7 days</Th>
               <Th>Publish time</Th>
             </tr>
           </thead>
@@ -186,7 +205,10 @@ export default async function PostsPage({
                   <Td label="Media">
                     {p.post_items.length} {premium > 0 && <Badge tone="amber">👑 {premium}</Badge>}
                   </Td>
-                  <Td className="text-right tabular-nums" label="Views">{p.view_count}</Td>
+                  <Td className="text-right tabular-nums font-semibold md:px-2!" label="Full" num>{p.view_count.toLocaleString("en-IN")}</Td>
+                  <Td className="text-right tabular-nums md:px-2!" label="Previews" num>{stat(p.id, "previews").toLocaleString("en-IN")}</Td>
+                  <Td className="text-right tabular-nums md:px-2!" label="Viewers" num>{stat(p.id, "viewers").toLocaleString("en-IN")}</Td>
+                  <Td className="text-right tabular-nums md:px-2!" label="7 days" num>{stat(p.id, "last7").toLocaleString("en-IN")}</Td>
                   <Td className="whitespace-nowrap" label="Publish time">{formatDate(p.published_at)}</Td>
                 </tr>
               );

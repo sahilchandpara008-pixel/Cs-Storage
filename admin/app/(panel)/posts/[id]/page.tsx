@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { DeleteButton } from "@/components/delete-button";
 import { MediaUploader } from "@/components/media-uploader";
 import { PostForm, type PostValues } from "@/components/post-form";
+import { PostViews, type PostViewData } from "@/components/post-views";
 import { Card, Flash, PageHeader } from "@/components/ui";
 import { LiveBanner, MediaItemCard, type Item, type Post } from "@/components/post-media";
 import { requireAdmin } from "@/lib/auth";
@@ -29,13 +30,14 @@ export default async function PostPage({
   if (!postRow) redirect(withMessage("/posts", "error", "That post no longer exists. It may have been deleted."));
   const post = postRow as unknown as Post;
 
-  const [channels, { data: itemRows }] = await Promise.all([
+  const [channels, { data: itemRows }, { data: viewData }] = await Promise.all([
     loadChannelOptions(supabase),
     supabase
       .from("post_items")
       .select("id, kind, is_premium, processing_status, duration_s, position, thumb_key, has_trailer, auto_preview, trailer_status")
       .eq("post_id", id)
       .order("position"),
+    supabase.rpc("admin_post_views", { p_post_id: id }),
   ]);
   const items = (itemRows ?? []) as Item[];
 
@@ -44,8 +46,10 @@ export default async function PostPage({
       <Link href={`/posts?channel=${post.channel_id}`} className="mb-2 inline-block text-sm text-gray-500 hover:text-brand-700">
         ← {post.channels?.name ?? "Posts"}
       </Link>
-      <PageHeader title={post.title} subtitle={`${post.view_count} views`} />
+      <PageHeader title={post.title} subtitle={`${post.view_count.toLocaleString("en-IN")} full views`} />
       <Flash ok={ok} error={error} />
+
+      {viewData && <PostViews data={viewData as PostViewData} />}
 
       <LiveBanner post={post} items={items} />
 

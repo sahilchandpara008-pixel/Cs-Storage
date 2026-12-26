@@ -189,7 +189,8 @@ export function Th({ children, className = "" }: { children?: ReactNode; classNa
 
 // label: shown before the value on phones. main: the card's title (top left).
 // side: top right of the card (amount / status). actions: buttons row at the
-// bottom of the card. None of these change the desktop table.
+// bottom of the card. num: short numbers that sit side by side (up to 4 in a
+// row) under a small label. None of these change the desktop table.
 export function Td({
   children,
   className = "",
@@ -197,6 +198,7 @@ export function Td({
   main,
   side,
   actions,
+  num,
 }: {
   children?: ReactNode;
   className?: string;
@@ -204,6 +206,7 @@ export function Td({
   main?: boolean;
   side?: boolean;
   actions?: boolean;
+  num?: boolean;
 }) {
   return (
     <td
@@ -212,6 +215,7 @@ export function Td({
       data-main={main ? "" : undefined}
       data-side={side ? "" : undefined}
       data-actions={actions ? "" : undefined}
+      data-num={num ? "" : undefined}
     >
       {children}
     </td>
