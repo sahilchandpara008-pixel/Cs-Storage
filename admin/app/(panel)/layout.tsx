@@ -6,9 +6,13 @@ import { signOut } from "../login/actions";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, role } = await requireAdmin();
   const isOwner = role === "owner";
-  const [{ data: stats }, { data: requests }, { data: pendingPayments }, { data: openSupport }] =
+  // Menu badges only. The channel badge is a plain count: the full
+  // admin_dashboard took ~0.7 s and ran on every page.
+  const [{ count: pendingChannels }, { data: requests }, { data: pendingPayments }, { data: openSupport }] =
     await Promise.all([
-      supabase.rpc("admin_dashboard"),
+      isOwner
+        ? supabase.from("channels").select("id", { count: "exact", head: true }).eq("review_status", "pending")
+        : Promise.resolve({ count: 0 }),
       isOwner ? supabase.rpc("admin_plan_requests") : Promise.resolve({ data: [] }),
       isOwner ? supabase.rpc("admin_pending_payments") : Promise.resolve({ data: 0 }),
       isOwner ? supabase.rpc("admin_open_support_requests") : Promise.resolve({ data: 0 }),
@@ -22,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     {
       label: "Content",
       items: [
-        { href: "/channels", label: "Channels", icon: "▦", badge: isOwner ? Number(stats?.pending_channels ?? 0) : 0 },
+        { href: "/channels", label: "Channels", icon: "▦", badge: isOwner ? Number(pendingChannels ?? 0) : 0 },
         { href: "/posts", label: "Posts", icon: "▤" },
       ],
     },
