@@ -16,7 +16,16 @@ const n = (v: number) => Number(v ?? 0).toLocaleString("en-IN");
 
 // "Views" box on a channel's page: channel totals and its most-watched posts
 // (from admin_channel_views), each with a Delete button.
-export function ChannelViews({ channelId, data }: { channelId: string; data: ChannelViewData }) {
+// showTop false: totals only (the Posts page lists every post itself).
+export function ChannelViews({
+  channelId,
+  data,
+  showTop = true,
+}: {
+  channelId: string;
+  data: ChannelViewData;
+  showTop?: boolean;
+}) {
   const back = `/channels/${channelId}`;
   return (
     <Card className="mb-6">
@@ -33,7 +42,7 @@ export function ChannelViews({ channelId, data }: { channelId: string; data: Cha
         <Stat label="Last 7 days" value={n(data.last7)} hint="views this week" />
       </div>
 
-      {data.top.length > 0 && (
+      {showTop && data.top.length > 0 && (
         <div className="mt-4">
           <Table>
             <thead>

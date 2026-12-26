@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DatePresets } from "@/components/date-range";
+import { ChannelViews, type ChannelViewData } from "@/components/channel-views";
 import { DeleteButton } from "@/components/delete-button";
 import {
   AudienceBadge,
@@ -78,7 +79,13 @@ export default async function PostsPage({
   if (sp.status) query = query.eq("status", sp.status);
   const q = sp.q?.trim();
   if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  const { data, error: loadError } = await query;
+  const [{ data, error: loadError }, { data: channelViews }] = await Promise.all([
+    query,
+    // One channel picked: its view totals above the list.
+    isUuid(sp.channel)
+      ? supabase.rpc("admin_channel_views", { p_channel_id: sp.channel!, p_top: 1 })
+      : Promise.resolve({ data: null }),
+  ]);
   const rows = (data ?? []) as unknown as Row[];
 
   // Previews, viewers (different phones) and last-7-day plays for these posts.
@@ -159,6 +166,10 @@ export default async function PostsPage({
         <Input type="date" name="to" defaultValue={isDate(sp.to) ? sp.to : ""} aria-label="Uploaded to" title="Uploaded to" />
         <Button variant="secondary" type="submit">Filter</Button>
       </form>
+
+      {channelViews && isUuid(sp.channel) && (
+        <ChannelViews channelId={sp.channel!} data={channelViews as ChannelViewData} showTop={false} />
+      )}
 
       {rows.length === 0 ? (
         <Empty>No posts match. Create a post to get started.</Empty>
