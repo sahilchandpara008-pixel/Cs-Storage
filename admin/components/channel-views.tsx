@@ -62,8 +62,11 @@ export function ChannelViews({
             <tbody className="divide-y divide-gray-100">
               {data.top.map((p, i) => (
                 <tr key={p.id} className="hover:bg-gray-50">
-                  <Td main>
-                    <Link href={`/posts/${p.id}`} className="font-medium text-gray-900 hover:text-brand-700">
+                  <Td main className="md:max-w-80">
+                    <Link
+                      href={`/posts/${p.id}`}
+                      className="font-medium text-gray-900 [overflow-wrap:anywhere] hover:text-brand-700"
+                    >
                       <span className="mr-2 tabular-nums text-gray-500">{i + 1}.</span>
                       {p.title}
                     </Link>

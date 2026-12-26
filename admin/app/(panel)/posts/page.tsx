@@ -183,10 +183,10 @@ export default async function PostsPage({
           <thead>
             <tr>
               <Th>Post</Th>
-              <Th>Channel</Th>
-              <Th>Audience</Th>
-              <Th>Status</Th>
-              <Th>Media</Th>
+              <Th className="md:px-2!">Channel</Th>
+              <Th className="md:px-2!">Audience</Th>
+              <Th className="md:px-2!">Status</Th>
+              <Th className="md:px-2!">Media</Th>
               <Th className="text-right px-2!">Full views</Th>
               <Th className="text-right px-2!">Previews</Th>
               <Th className="text-right px-2!">Viewers</Th>
@@ -204,8 +204,11 @@ export default async function PostsPage({
               const hidden = hiddenReason(p, now);
               return (
                 <tr key={p.id} className="hover:bg-gray-50">
-                  <Td main>
-                    <Link href={`/posts/${p.id}`} className="flex items-center gap-3 font-medium text-gray-900 hover:text-brand-700">
+                  <Td main className="md:min-w-40 md:max-w-72">
+                    <Link
+                      href={`/posts/${p.id}`}
+                      className="flex items-center gap-3 font-medium text-gray-900 [overflow-wrap:anywhere] hover:text-brand-700"
+                    >
                       {thumb ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -221,20 +224,20 @@ export default async function PostsPage({
                       {p.title}
                     </Link>
                   </Td>
-                  <Td label="Channel">
+                  <Td label="Channel" className="md:px-2!">
                     {p.channels?.name}
                     {p.channel_folders && <span className="text-gray-500"> › {p.channel_folders.name}</span>}
                   </Td>
-                  <Td label="Audience"><AudienceBadge audience={p.audience} /></Td>
-                  <Td side>{hidden ? <Badge tone={hidden.tone}>{hidden.text}</Badge> : <StatusBadge status={p.status} />}</Td>
-                  <Td label="Media">
+                  <Td label="Audience" className="md:px-2!"><AudienceBadge audience={p.audience} /></Td>
+                  <Td side className="md:px-2!">{hidden ? <Badge tone={hidden.tone}>{hidden.text}</Badge> : <StatusBadge status={p.status} />}</Td>
+                  <Td label="Media" className="md:px-2!">
                     {p.post_items.length} {premium > 0 && <Badge tone="amber">👑 {premium}</Badge>}
                   </Td>
                   <Td className="text-right tabular-nums font-semibold md:px-2!" label="Full" num>{p.view_count.toLocaleString("en-IN")}</Td>
                   <Td className="text-right tabular-nums md:px-2!" label="Previews" num>{stat(p.id, "previews").toLocaleString("en-IN")}</Td>
                   <Td className="text-right tabular-nums md:px-2!" label="Viewers" num>{stat(p.id, "viewers").toLocaleString("en-IN")}</Td>
                   <Td className="text-right tabular-nums md:px-2!" label="7 days" num>{stat(p.id, "last7").toLocaleString("en-IN")}</Td>
-                  <Td className="whitespace-nowrap md:px-2!" label="Publish time">{formatDate(p.published_at)}</Td>
+                  <Td className="min-w-28 md:px-2!" label="Publish time">{formatDate(p.published_at)}</Td>
                   <Td actions className="md:px-2!">
                     <form action={deletePost.bind(null, p.id, back)}>
                       <DeleteButton
