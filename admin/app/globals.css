@@ -340,7 +340,14 @@ body:has(.admin-theme) {
   .admin-theme .fv-table > table > tbody > tr > td[data-side] .rounded-full {
     white-space: nowrap;
   }
+  .admin-theme .fv-table > table > tbody > tr:has(> td[data-num]) > td[data-main] {
+    order: -3;
+  }
+  .admin-theme .fv-table > table > tbody > tr:has(> td[data-num]) > td[data-side] {
+    order: -2;
+  }
   .admin-theme .fv-table > table > tbody > tr > td[data-num] {
+    order: -1;
     grid-column: auto;
     display: block;
     font-size: 16px;
