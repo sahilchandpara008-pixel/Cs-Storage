@@ -92,7 +92,7 @@ export default async function PostPage({
       <Card className="mt-6 border-red-200">
         <h2 className="font-semibold text-red-800">Delete post</h2>
         <p className="mb-3 text-sm text-gray-600">Removes the post and its media from the app.</p>
-        <form action={deletePost.bind(null, id)}>
+        <form action={deletePost.bind(null, id, undefined)}>
           <DeleteButton
             label="Delete post"
             pendingLabel="Deleting… please wait"

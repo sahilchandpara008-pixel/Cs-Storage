@@ -334,6 +334,9 @@ body:has(.admin-theme) {
   .admin-theme .fv-table > table > tbody > tr:has(> td[data-num]) > td[data-side] {
     grid-column: 3 / 5;
   }
+  .admin-theme .fv-table > table > tbody > tr:has(> td[data-num]):not(:has(> td[data-side])) > td[data-main] {
+    grid-column: 1 / -1;
+  }
   .admin-theme .fv-table > table > tbody > tr > td[data-side] .rounded-full {
     white-space: nowrap;
   }

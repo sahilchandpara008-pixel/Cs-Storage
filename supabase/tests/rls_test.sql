@@ -2085,5 +2085,18 @@ select t.fails($$select * from public.admin_post_view_stats(array['20000000-0000
 select t.fails($$select public.admin_post_views('20000000-0000-0000-0000-000000000004')$$,
                'app users cannot read a post''s view numbers');
 reset role;
+-- Admin: channel view numbers.
+set role authenticated;
+select t.act_as('owner');
+select t.ok((select (v->>'posts')::int = (select count(*) from public.posts where channel_id = e.channel_id)
+                    and (v->>'full_views')::bigint = (select coalesce(sum(view_count), 0) from public.posts where channel_id = e.channel_id)
+                    and (v->>'previews')::bigint >= e.pv
+                    and jsonb_array_length(v->'top') between 1 and 10
+               from pv_expect e, lateral (select public.admin_channel_views(e.channel_id) v) x),
+            'channel views: totals and top posts for a channel');
+select t.act_as('ads_user');
+select t.fails($$select public.admin_channel_views('10000000-0000-0000-0000-000000000002')$$,
+               'app users cannot read channel view numbers');
+reset role;
 \echo
 \echo 'All tests passed.'

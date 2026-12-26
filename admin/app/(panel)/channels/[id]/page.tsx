@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChannelForm, type ChannelValues } from "@/components/channel-form";
 import { DeleteButton } from "@/components/delete-button";
+import { ChannelViews, type ChannelViewData } from "@/components/channel-views";
 import { Button, Card, Flash, Input, LinkButton, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { withMessage } from "@/lib/format";
@@ -36,7 +37,10 @@ export default async function ChannelPage({
     .order("position");
   const folders = (folderRows ?? []) as Folder[];
 
-  const { data: creatorRows } = await supabase.rpc("admin_channel_creators");
+  const [{ data: creatorRows }, { data: viewData }] = await Promise.all([
+    supabase.rpc("admin_channel_creators"),
+    supabase.rpc("admin_channel_views", { p_channel_id: id }),
+  ]);
   const creator = ((creatorRows ?? []) as { channel_id: string; email: string | null; display_name: string | null }[])
     .find((c) => c.channel_id === id);
   const createdBy = creator?.email ?? creator?.display_name ?? null;
@@ -59,6 +63,8 @@ export default async function ChannelPage({
         }
       />
       <Flash ok={ok} error={error} />
+
+      {viewData && <ChannelViews channelId={id} data={viewData as ChannelViewData} />}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">

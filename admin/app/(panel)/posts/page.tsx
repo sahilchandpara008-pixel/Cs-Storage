@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DatePresets } from "@/components/date-range";
+import { DeleteButton } from "@/components/delete-button";
 import {
   AudienceBadge,
   Badge,
@@ -19,6 +20,7 @@ import { requireAdmin } from "@/lib/auth";
 import { dayEnd, dayStart, isDate } from "@/lib/dates";
 import { AUDIENCES, STATUSES, formatDate } from "@/lib/format";
 import { publicUrl } from "@/lib/supabase/browser";
+import { deletePost } from "./actions";
 
 type Row = {
   id: string;
@@ -91,6 +93,10 @@ export default async function PostsPage({
   }
 
   const now = Date.now();
+  // Where a Delete from this list returns to: the same filters, no old message.
+  const backParams = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) if (v && k !== "ok" && k !== "error") backParams.set(k, v);
+  const back = backParams.size ? `/posts?${backParams.toString()}` : "/posts";
 
   return (
     <>
@@ -169,7 +175,10 @@ export default async function PostsPage({
               <Th className="text-right px-2!">Previews</Th>
               <Th className="text-right px-2!">Viewers</Th>
               <Th className="text-right px-2!">7 days</Th>
-              <Th>Publish time</Th>
+              <Th className="md:px-2!">Publish time</Th>
+              <Th className="md:px-2!">
+                <span className="sr-only">Delete</span>
+              </Th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -209,7 +218,17 @@ export default async function PostsPage({
                   <Td className="text-right tabular-nums md:px-2!" label="Previews" num>{stat(p.id, "previews").toLocaleString("en-IN")}</Td>
                   <Td className="text-right tabular-nums md:px-2!" label="Viewers" num>{stat(p.id, "viewers").toLocaleString("en-IN")}</Td>
                   <Td className="text-right tabular-nums md:px-2!" label="7 days" num>{stat(p.id, "last7").toLocaleString("en-IN")}</Td>
-                  <Td className="whitespace-nowrap" label="Publish time">{formatDate(p.published_at)}</Td>
+                  <Td className="whitespace-nowrap md:px-2!" label="Publish time">{formatDate(p.published_at)}</Td>
+                  <Td actions className="md:px-2!">
+                    <form action={deletePost.bind(null, p.id, back)}>
+                      <DeleteButton
+                        label="Delete"
+                        pendingLabel="Deleting…"
+                        compact
+                        confirmText={`Delete "${p.title}" and permanently remove its videos and images? This cannot be undone.`}
+                      />
+                    </form>
+                  </Td>
                 </tr>
               );
             })}
