@@ -21,10 +21,12 @@ export function ChannelViews({
   channelId,
   data,
   showTop = true,
+  caption,
 }: {
   channelId: string;
   data: ChannelViewData;
   showTop?: boolean;
+  caption?: string;
 }) {
   const back = `/channels/${channelId}`;
   return (
@@ -32,7 +34,7 @@ export function ChannelViews({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold text-gray-900">Views</h2>
         <p className="text-sm text-gray-500">
-          {n(data.posts)} post{data.posts === 1 ? "" : "s"} in this channel
+          {caption ?? `${n(data.posts)} post${data.posts === 1 ? "" : "s"} in this channel`}
         </p>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">

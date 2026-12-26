@@ -79,13 +79,7 @@ export default async function PostsPage({
   if (sp.status) query = query.eq("status", sp.status);
   const q = sp.q?.trim();
   if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  const [{ data, error: loadError }, { data: channelViews }] = await Promise.all([
-    query,
-    // One channel picked: its view totals above the list.
-    isUuid(sp.channel)
-      ? supabase.rpc("admin_channel_views", { p_channel_id: sp.channel!, p_top: 1 })
-      : Promise.resolve({ data: null }),
-  ]);
+  const { data, error: loadError } = await query;
   const rows = (data ?? []) as unknown as Row[];
 
   // Previews, viewers (different phones) and last-7-day plays for these posts.
@@ -93,6 +87,11 @@ export default async function PostsPage({
     ? await supabase.rpc("admin_post_view_stats", { p_ids: rows.map((r) => r.id) })
     : { data: [] };
   const stats = new Map(((statRows ?? []) as ViewStats[]).map((s) => [s.post_id, s]));
+  // View totals for exactly the posts in this list (all, or the filter).
+  const { data: totals } = rows.length
+    ? await supabase.rpc("admin_posts_view_totals", { p_ids: rows.map((r) => r.id) })
+    : { data: null };
+  const filtered = !!(sp.channel || sp.folder || sp.audience || sp.status || sp.q || sp.from || sp.to);
   const stat = (id: string, k: "previews" | "viewers" | "last7") => Number(stats.get(id)?.[k] ?? 0);
   if (sp.sort === "previews" || sp.sort === "viewers" || sp.sort === "last7") {
     const k = sp.sort;
@@ -120,6 +119,15 @@ export default async function PostsPage({
         }
       />
       <Flash ok={sp.ok} error={sp.error ?? loadError?.message} />
+
+      {totals && (
+        <ChannelViews
+          channelId={sp.channel ?? ""}
+          data={{ ...(totals as Omit<ChannelViewData, "top">), top: [] }}
+          showTop={false}
+          caption={`${rows.length.toLocaleString("en-IN")} post${rows.length === 1 ? "" : "s"} ${filtered ? "in this filter" : "in total"}`}
+        />
+      )}
 
       <DatePresets
         className="mb-3"
@@ -167,9 +175,6 @@ export default async function PostsPage({
         <Button variant="secondary" type="submit">Filter</Button>
       </form>
 
-      {channelViews && isUuid(sp.channel) && (
-        <ChannelViews channelId={sp.channel!} data={channelViews as ChannelViewData} showTop={false} />
-      )}
 
       {rows.length === 0 ? (
         <Empty>No posts match. Create a post to get started.</Empty>

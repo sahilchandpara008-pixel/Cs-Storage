@@ -2098,5 +2098,16 @@ select t.act_as('ads_user');
 select t.fails($$select public.admin_channel_views('10000000-0000-0000-0000-000000000002')$$,
                'app users cannot read channel view numbers');
 reset role;
+-- Admin: view totals for the posts in the list.
+set role authenticated;
+select t.act_as('owner');
+select t.ok((select (v->>'posts')::int = 1 and (v->>'previews')::bigint = e.pv and (v->>'viewers')::bigint = e.viewers
+                    and (v->>'full_views')::bigint = e.full_views
+               from pv_expect e, lateral (select public.admin_posts_view_totals(array['20000000-0000-0000-0000-000000000004']::uuid[]) v) x),
+            'posts totals: match the posts in the list');
+select t.act_as('ads_user');
+select t.fails($$select public.admin_posts_view_totals(array['20000000-0000-0000-0000-000000000004']::uuid[])$$,
+               'app users cannot read posts totals');
+reset role;
 \echo
 \echo 'All tests passed.'
