@@ -1,6 +1,6 @@
 // Automatic preview: serves a shortened HLS playlist of a premium video that
-// has no uploaded preview (the first 2 minutes, at most half the video).
-// A partner feed may ask for a longer preview (claim "m", at most 10 minutes);
+// has no uploaded preview (the first 10 minutes, at most half the video).
+// A partner feed may ask for another length (claim "m", at most 10 minutes);
 // the "at most half the video" cap always applies.
 //
 // The video player fetches these playlists without an Authorization header,
@@ -16,8 +16,8 @@
 //   /functions/v1/bunny-preview/<token>/master.m3u8
 //   /functions/v1/bunny-preview/<token>/v.m3u8      (token also names the variant)
 
-// Default length, used by Flixvault's own app and any token without "m".
-const PREVIEW_DEFAULT_SECONDS = 120;
+// Default length (Flixvault's own app, Puffle and any token without "m").
+const PREVIEW_DEFAULT_SECONDS = 600;
 // Longest preview a signed token may ask for (partner-feed clamps to this too).
 const PREVIEW_LIMIT_SECONDS = 600;
 
