@@ -105,7 +105,8 @@ export default async function PostsPage({
   const sp = await searchParams;
   const { supabase } = await requireAdmin();
 
-  const { data: channels } = await supabase.from("channels").select("id, name").order("name");
+  // Started now, awaited together with the posts query below.
+  const channelsReq = supabase.from("channels").select("id, name").order("name");
 
   let query = supabase
     .from("posts")
@@ -132,18 +133,20 @@ export default async function PostsPage({
   if (sp.status) query = query.eq("status", sp.status);
   const q = sp.q?.trim();
   if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  const { data, error: loadError } = await query;
+  const [{ data: channels }, { data, error: loadError }] = await Promise.all([channelsReq, query]);
   const rows = (data ?? []) as unknown as Row[];
 
-  // Previews, viewers (different phones) and last-7-day plays for these posts.
-  const { data: statRows } = rows.length
-    ? await supabase.rpc("admin_post_view_stats", { p_ids: rows.map((r) => r.id) })
-    : { data: [] };
+  // Previews, viewers (different phones) and last-7-day plays for these posts,
+  // and view totals for exactly the posts in this list (all, or the filter).
+  // Both need the post ids, so they run together after the posts query.
+  const ids = rows.map((r) => r.id);
+  const [{ data: statRows }, { data: totals }] = rows.length
+    ? await Promise.all([
+        supabase.rpc("admin_post_view_stats", { p_ids: ids }),
+        supabase.rpc("admin_posts_view_totals", { p_ids: ids }),
+      ])
+    : [{ data: [] }, { data: null }];
   const stats = new Map(((statRows ?? []) as ViewStats[]).map((s) => [s.post_id, s]));
-  // View totals for exactly the posts in this list (all, or the filter).
-  const { data: totals } = rows.length
-    ? await supabase.rpc("admin_posts_view_totals", { p_ids: rows.map((r) => r.id) })
-    : { data: null };
   const filtered = !!(sp.channel || sp.folder || sp.audience || sp.status || sp.q || sp.from || sp.to);
   const stat = (id: string, k: "previews" | "viewers" | "last7") => Number(stats.get(id)?.[k] ?? 0);
   if (sortKey === "previews" || sortKey === "viewers" || sortKey === "last7") {

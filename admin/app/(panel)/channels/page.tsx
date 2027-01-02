@@ -20,6 +20,7 @@ import { requireAdmin } from "@/lib/auth";
 import { dayEnd, dayStart, isDate, rangeLabel } from "@/lib/dates";
 import { AUDIENCES, formatDate } from "@/lib/format";
 import { reviewChannel } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Creator = {
   channel_id: string;
@@ -302,10 +303,10 @@ export default async function ChannelsPage({ searchParams }: { searchParams: Pro
                             <option key={a.value} value={a.value}>{a.label}</option>
                           ))}
                         </Select>
-                        <Button variant="success" type="submit">Approve</Button>
+                        <SubmitButton variant="success">Approve</SubmitButton>
                       </form>
                       <form action={reviewChannel.bind(null, r.id, false)}>
-                        <Button variant="danger" type="submit">Reject</Button>
+                        <SubmitButton variant="danger">Reject</SubmitButton>
                       </form>
                     </>
                   ) : r.review_status === "approved" ? (

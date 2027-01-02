@@ -2,9 +2,10 @@ import Link from "next/link";
 import { PushAuto, type AutoReportRow, type AutoSettings } from "@/components/push-auto";
 import { PushComposer } from "@/components/push-composer";
 import { PushSchedule, type ScheduleSettings } from "@/components/push-schedule";
-import { Badge, Button, Empty, Flash, PageHeader, Stat, Table, Td, Th } from "@/components/ui";
+import { Badge, Empty, Flash, PageHeader, Stat, Table, Td, Th } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { cancelPush, saveAuto, saveChannelMode, saveNonbuyer, saveQuiet, sendPush } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Msg = {
   id: string;
@@ -245,9 +246,9 @@ export default async function NotificationsPage({
                     <Td actions>
                       {m.status === "scheduled" && (
                         <form action={cancelPush.bind(null, m.id)}>
-                          <Button type="submit" variant="danger" className="whitespace-nowrap">
+                          <SubmitButton variant="danger" className="whitespace-nowrap">
                             Cancel
-                          </Button>
+                          </SubmitButton>
                         </form>
                       )}
                     </Td>

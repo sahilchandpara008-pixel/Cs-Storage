@@ -1,4 +1,5 @@
-import { Badge, Button, Card, Field, Input, SectionTitle, Select } from "@/components/ui";
+import { Badge, Card, Field, Input, SectionTitle, Select } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 type NbMsg = { pos: number; source: string; enabled: boolean; title: string; body: string };
 export type ScheduleSettings = {
@@ -73,7 +74,7 @@ export function PushSchedule({
               ))}
             </Select>
           </Field>
-          <Button type="submit">Save</Button>
+          <SubmitButton>Save</SubmitButton>
         </form>
         <p className="mt-3 text-sm text-gray-500">
           Applies to every automatic message. Anything due at night waits until the end of the quiet hours (India time); if the
@@ -155,7 +156,7 @@ export function PushSchedule({
             organic / general ones. When there&apos;s no fitting video, the next message is sent instead.
           </p>
           <div className="flex items-center gap-3">
-            <Button type="submit">Save</Button>
+            <SubmitButton>Save</SubmitButton>
             <Badge tone="purple">{slots.filter((h) => h >= 0).length} a day</Badge>
           </div>
         </form>

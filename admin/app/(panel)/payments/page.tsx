@@ -20,6 +20,7 @@ import { requireOwner } from "@/lib/auth";
 import { dayEnd, dayStart, isDate } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { markPaid, revokePayment, savePlay } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Order = {
   id: string;
@@ -744,9 +745,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                             className="mt-2 flex w-56 flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2 max-md:w-full"
                           >
                             <Input name="reason" placeholder="Reason (optional)" aria-label="Revoke reason" />
-                            <Button variant="danger" type="submit">
+                            <SubmitButton variant="danger">
                               Revoke
-                            </Button>
+                            </SubmitButton>
                           </form>
                         </details>
                       ) : o.status !== "revoked" ? (
@@ -773,9 +774,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                               placeholder={`Amount received (₹${rupees(o.amount_paise)})`}
                               aria-label="Amount received"
                             />
-                            <Button variant="success" type="submit">
+                            <SubmitButton variant="success">
                               Mark as paid
-                            </Button>
+                            </SubmitButton>
                           </form>
                         </details>
                       ) : null}
@@ -867,7 +868,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               payments to Google
             </label>
             <div>
-              <Button type="submit">Save</Button>
+              <SubmitButton>Save</SubmitButton>
             </div>
           </form>
           <details className="mt-4 text-sm text-gray-600">

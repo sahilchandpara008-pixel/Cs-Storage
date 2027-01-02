@@ -1,7 +1,8 @@
 import { PasswordInput } from "@/components/password-input";
-import { Button, Field, Input } from "@/components/ui";
+import { Field, Input } from "@/components/ui";
 import { inter, spaceGrotesk } from "@/app/fonts";
 import { signIn } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const errors: Record<string, string> = {
   invalid: "Wrong email or password.",
@@ -37,9 +38,9 @@ export default async function LoginPage({
           <Field label="Password">
             <PasswordInput name="password" autoComplete="current-password" placeholder="Your password" required />
           </Field>
-          <Button type="submit" className="w-full">
+          <SubmitButton className="w-full">
             Sign in
-          </Button>
+          </SubmitButton>
         </form>
         <p className="mt-6 text-center text-xs text-gray-500">For approved Flixvault administrators only.</p>
       </div>

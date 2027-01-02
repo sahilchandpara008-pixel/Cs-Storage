@@ -1,7 +1,8 @@
-import { Badge, Button, Card, Field, Flash, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui";
+import { Badge, Card, Field, Flash, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { addAdmin, removeAdmin } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type AdminRow = {
   user_id: string;
@@ -98,7 +99,7 @@ export default async function AdminsPage({
                 ))}
               </div>
             </fieldset>
-            <Button type="submit" className="w-full">Add admin</Button>
+            <SubmitButton className="w-full">Add admin</SubmitButton>
           </form>
         </Card>
       </div>

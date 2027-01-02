@@ -19,6 +19,7 @@ import { dayEnd, dayStart, isDate, rangeLabel } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import type { AppUser } from "@/lib/users";
 import { dismissPlanRequest, grantPremium } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type PlanRequest = {
   id: string;
@@ -247,10 +248,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <div className="flex justify-end gap-2">
                       <form action={grantPremium.bind(null, r.user_id, back)}>
                         <input type="hidden" name="plan" value={r.plan_code} />
-                        <Button variant="success" type="submit">Grant {r.plan_name}</Button>
+                        <SubmitButton variant="success">Grant {r.plan_name}</SubmitButton>
                       </form>
                       <form action={dismissPlanRequest.bind(null, r.id, back)}>
-                        <Button variant="secondary" type="submit">Dismiss</Button>
+                        <SubmitButton variant="secondary">Dismiss</SubmitButton>
                       </form>
                     </div>
                   </Td>
@@ -373,7 +374,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                           <option key={p.code} value={p.code}>{p.name}</option>
                         ))}
                       </Select>
-                      <Button variant="secondary" type="submit">Grant</Button>
+                      <SubmitButton variant="secondary">Grant</SubmitButton>
                     </form>
                   )}
                 </Td>

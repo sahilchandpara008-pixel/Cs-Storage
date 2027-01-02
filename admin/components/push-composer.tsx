@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { extension } from "@/lib/media";
 import { createClient, publicUrl } from "@/lib/supabase/browser";
+import { SubmitButton } from "@/components/submit-button";
 
 type Option = { id: string; name: string };
 
@@ -274,12 +275,12 @@ export function PushComposer({
           <span className="text-xs text-gray-500">
             {myPhones > 0 ? `Test goes to your ${myPhones} phone${myPhones === 1 ? "" : "s"}` : "Open the app on your phone (logged in as you) to receive tests"}
           </span>
-          <Button type="submit" name="mode" value="test" variant="secondary" disabled={!title}>
+          <SubmitButton name="mode" value="test" variant="secondary" disabled={!title}>
             📲 Send test to my phone
-          </Button>
-          <Button type="submit" name="mode" value="send" disabled={!title}>
+          </SubmitButton>
+          <SubmitButton name="mode" value="send" disabled={!title}>
             {when === "later" ? "Schedule" : reach ? `Send to ${reach.toLocaleString("en-IN")} phones` : "Send"}
-          </Button>
+          </SubmitButton>
         </div>
       </div>
 

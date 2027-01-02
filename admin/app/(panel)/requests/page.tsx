@@ -5,6 +5,7 @@ import { requireOwner } from "@/lib/auth";
 import { dayEnd, dayStart, isDate, rangeLabel } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { closeRequest, deleteRequestedAccount } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Req = {
   id: string;
@@ -145,16 +146,16 @@ export default async function RequestsPage({
                 <form className="mt-3 flex flex-wrap items-center gap-2">
                   <Input name="note" placeholder="Note (optional)" className="max-w-xs" />
                   {r.kind === "delete_account" && r.user_id && (
-                    <Button formAction={deleteRequestedAccount.bind(null, r.id, back)} variant="danger" type="submit">
+                    <SubmitButton formAction={deleteRequestedAccount.bind(null, r.id, back)} variant="danger">
                       Delete this account now
-                    </Button>
+                    </SubmitButton>
                   )}
-                  <Button formAction={closeRequest.bind(null, r.id, "done", back)} variant="success" type="submit">Mark done</Button>
-                  <Button formAction={closeRequest.bind(null, r.id, "rejected", back)} variant="secondary" type="submit">Reject</Button>
+                  <SubmitButton formAction={closeRequest.bind(null, r.id, "done", back)} variant="success">Mark done</SubmitButton>
+                  <SubmitButton formAction={closeRequest.bind(null, r.id, "rejected", back)} variant="secondary">Reject</SubmitButton>
                 </form>
               ) : (
                 <form className="mt-3" action={closeRequest.bind(null, r.id, "open", back)}>
-                  <Button variant="secondary" type="submit">Reopen</Button>
+                  <SubmitButton variant="secondary">Reopen</SubmitButton>
                 </form>
               )}
             </Card>

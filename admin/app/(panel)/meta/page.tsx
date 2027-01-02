@@ -1,10 +1,11 @@
 import { headers } from "next/headers";
 import { ApkUpload } from "@/components/apk-upload";
 import { CopyButton } from "@/components/copy-button";
-import { Badge, Button, Card, Empty, Flash, Input, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Badge, Card, Empty, Flash, Input, PageHeader, Table, Td, Th } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { connectMeta, saveMetaExtras, sendTestEvent, turnTrackingOff } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Settings = {
   pixel_id: string | null;
@@ -121,12 +122,12 @@ export default async function MetaPage({
             <Input name="access_token" type="password" placeholder={settings.access_token ? `Saved (${mask(settings.access_token)}) — leave empty to keep` : "Paste the token"} autoComplete="off" />
           </label>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <Button type="submit">{ready ? "Save" : "Connect and turn tracking on"}</Button>
+            <SubmitButton>{ready ? "Save" : "Connect and turn tracking on"}</SubmitButton>
           </div>
         </form>
         {settings.enabled && (
           <form action={turnTrackingOff} className="mt-2">
-            <Button variant="secondary" type="submit">Turn tracking off</Button>
+            <SubmitButton variant="secondary">Turn tracking off</SubmitButton>
           </form>
         )}
         {ready && !settings.apk_url && (
@@ -185,11 +186,11 @@ export default async function MetaPage({
               <Input name="test_event_code" defaultValue={settings.test_event_code ?? ""} placeholder="e.g. TEST12345" />
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button type="submit">Save</Button>
+              <SubmitButton>Save</SubmitButton>
             </div>
           </form>
           <form action={sendTestEvent} className="mt-3">
-            <Button variant="secondary" type="submit">Send test event</Button>
+            <SubmitButton variant="secondary">Send test event</SubmitButton>
           </form>
         </Card>
 

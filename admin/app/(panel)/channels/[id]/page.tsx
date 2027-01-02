@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { ChannelForm, type ChannelValues } from "@/components/channel-form";
 import { DeleteButton } from "@/components/delete-button";
 import { ChannelViews, type ChannelViewData } from "@/components/channel-views";
-import { Button, Card, Flash, Input, LinkButton, PageHeader } from "@/components/ui";
+import { Card, Flash, Input, LinkButton, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { withMessage } from "@/lib/format";
 import { addFolder, deleteChannel, deleteFolder, setFollowers, updateChannel, updateFolder } from "../actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Folder = { id: string; name: string; position: number; posts: { count: number }[] };
 
@@ -91,7 +92,7 @@ export default async function ChannelPage({
               aria-label="Followers shown in app"
               required
             />
-            <Button type="submit">Save</Button>
+            <SubmitButton>Save</SubmitButton>
           </form>
         </Card>
 
@@ -107,7 +108,7 @@ export default async function ChannelPage({
                     <Input name="position" type="number" defaultValue={f.position} aria-label="Order" />
                   </div>
                   <Input name="name" defaultValue={f.name} required aria-label="Folder name" />
-                  <Button variant="secondary" type="submit">Save</Button>
+                  <SubmitButton variant="secondary">Save</SubmitButton>
                 </form>
                 <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
                   <Link href={`/posts?channel=${id}&folder=${f.id}`} className="hover:text-brand-700">
@@ -122,7 +123,7 @@ export default async function ChannelPage({
           </ul>
           <form action={addFolder.bind(null, id)} className="flex gap-2">
             <Input name="name" placeholder="New folder name" required aria-label="New folder name" />
-            <Button type="submit">Add</Button>
+            <SubmitButton>Add</SubmitButton>
           </form>
         </Card>
         </div>

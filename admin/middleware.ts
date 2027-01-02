@@ -5,7 +5,33 @@ import { NextResponse, type NextRequest } from "next/server";
 // visitors to /login.
 // Public pages (no login): the app download page used in ads, its click
 // tracker, the policies and the account-deletion / copyright-report forms.
-const PUBLIC = ["/home", "/site", "/d", "/api/click", "/privacy", "/terms", "/delete-account", "/report-content"];
+const PUBLIC = ["/home", "/site", "/d", "/api/click", "/api/csp-report", "/privacy", "/terms", "/delete-account", "/report-content"];
+
+// Admin pages only (public pages return above, before these are added).
+// Other sites may not show the admin inside a frame. The script policy only
+// reports for now (to /api/csp-report); it blocks nothing until switched on.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.bunnycdn.com https://*.b-cdn.net",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "report-uri /api/csp-report",
+].join("; ");
+
+function secure(res: NextResponse) {
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  res.headers.set("Content-Security-Policy-Report-Only", CSP);
+  return res;
+}
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -48,9 +74,9 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    return NextResponse.redirect(url);
+    return secure(NextResponse.redirect(url));
   }
-  return response;
+  return secure(response);
 }
 
 export const config = {

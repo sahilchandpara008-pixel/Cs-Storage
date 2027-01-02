@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import { Field, Input, Select, Textarea } from "@/components/ui";
 import { AUDIENCES, STATUSES, fromLocalInput, toLocalInput } from "@/lib/format";
+import { SubmitButton } from "@/components/submit-button";
 
 export type ChannelOption = {
   id: string;
@@ -110,7 +111,7 @@ export function PostForm({
         <input type="hidden" name="published_at" value={publishIso} />
       </Field>
       <div className="flex items-end md:col-span-2">
-        <Button type="submit">{submitLabel}</Button>
+        <SubmitButton>{submitLabel}</SubmitButton>
       </div>
     </form>
   );

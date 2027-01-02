@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Button, Card, Field, Input, SectionTitle, Select, Table, Td, Th } from "@/components/ui";
+import { Card, Field, Input, SectionTitle, Select, Table, Td, Th } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 type Kind = {
   enabled: boolean;
@@ -114,7 +115,7 @@ function Row({
       </div>
       <div className="flex flex-col items-end gap-3">
         <Toggle on={k.enabled} />
-        <Button type="submit">Save</Button>
+        <SubmitButton>Save</SubmitButton>
       </div>
     </form>
   );
@@ -424,7 +425,7 @@ export function PushAuto({
               Sent with the video&apos;s thumbnail; tapping opens the video (or the channel when there are several). Ads-only
               videos go only to ads installs. Only videos that go live after you turn this on are announced.
             </p>
-            <Button type="submit">Save</Button>
+            <SubmitButton>Save</SubmitButton>
           </form>
 
           <div className="mt-5">
@@ -449,9 +450,9 @@ export function PushAuto({
                           <option value="members">Channel members only</option>
                           <option value="off">Off</option>
                         </Select>
-                        <Button type="submit" variant="secondary">
+                        <SubmitButton variant="secondary">
                           Save
-                        </Button>
+                        </SubmitButton>
                       </form>
                     </Td>
                   </tr>

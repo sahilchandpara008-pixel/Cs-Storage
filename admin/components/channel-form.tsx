@@ -1,6 +1,7 @@
 import { IconUpload } from "@/components/icon-upload";
-import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import { Field, Input, Select, Textarea } from "@/components/ui";
 import { AUDIENCES, STATUSES } from "@/lib/format";
+import { SubmitButton } from "@/components/submit-button";
 
 export type ChannelValues = {
   name: string;
@@ -59,7 +60,7 @@ export function ChannelForm({
         </Select>
       </Field>
       <div className="md:col-span-2">
-        <Button type="submit">{submitLabel}</Button>
+        <SubmitButton>{submitLabel}</SubmitButton>
       </div>
     </form>
   );

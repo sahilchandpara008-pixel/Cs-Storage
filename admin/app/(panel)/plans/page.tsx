@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { Button, Card, Field, Flash, Input, PageHeader, Select, Textarea } from "@/components/ui";
+import { Card, Field, Flash, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { withMessage } from "@/lib/format";
 import { saveSettings } from "../payments/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Plan = {
   id: string;
@@ -141,7 +142,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <input type="checkbox" name="free_mode" defaultChecked={freeMode} className="h-4 w-4" />
             Free mode on
           </label>
-          <Button type="submit">Save</Button>
+          <SubmitButton>Save</SubmitButton>
         </form>
       </Card>
 
@@ -161,7 +162,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <input type="checkbox" name="enabled" defaultChecked={upi?.enabled ?? true} /> Accept payments in the app
           </label>
           <div>
-            <Button type="submit">Save</Button>
+            <SubmitButton>Save</SubmitButton>
           </div>
         </form>
       </Card>
@@ -192,7 +193,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                 ))}
               </Select>
             </label>
-            <Button type="submit">Save</Button>
+            <SubmitButton>Save</SubmitButton>
           </form>
         </div>
       </Card>
@@ -273,9 +274,9 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                     {p.active ? "In app" : "Hidden"}
                   </span>
                 </label>
-                <Button type="submit" className="col-span-2 w-full sm:col-span-4 lg:col-span-1">
+                <SubmitButton className="col-span-2 w-full sm:col-span-4 lg:col-span-1">
                   Save
-                </Button>
+                </SubmitButton>
               </div>
               <details className="group mt-2">
                 <summary className="inline-flex list-none items-center gap-2 text-xs text-gray-500 max-md:flex max-md:min-h-10 max-md:max-w-full [&::-webkit-details-marker]:hidden">
