@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
-import '../screens/post_screen.dart';
+import 'open_post.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -39,11 +39,7 @@ class PosterTile extends StatelessWidget {
       button: true,
       child: PressScale(
         child: GestureDetector(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => PostScreen(postId: post.id, initial: post),
-            ),
-          ),
+          onTap: () => openPost(context, post),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

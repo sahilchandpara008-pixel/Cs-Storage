@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/premium_screen.dart';
 import '../theme.dart';
+import 'decode_size.dart';
 
 /// Gold crown in the app bar → Premium plans.
 class CrownButton extends StatelessWidget {
@@ -155,12 +156,28 @@ class NetThumb extends StatelessWidget {
       child: Center(child: Icon(fallback, color: AppColors.muted, size: 30)),
     );
     if (url == null) return placeholder;
-    return CachedNetworkImage(
+    Widget image({int? width, int? height}) => CachedNetworkImage(
       imageUrl: url!,
       fit: fit,
+      memCacheWidth: width,
+      memCacheHeight: height,
       fadeInDuration: const Duration(milliseconds: 220),
       placeholder: (_, _) => placeholder,
       errorWidget: (_, _, _) => placeholder,
+    );
+    // Other fits (e.g. the full-screen contain view) keep the full size.
+    if (fit != BoxFit.cover) return image();
+    // Cover pictures are decoded at the size they are shown at, not at full
+    // resolution (less memory, smoother scrolling). See coverDecodeSize.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = coverDecodeSize(
+          box.maxWidth,
+          box.maxHeight,
+          MediaQuery.devicePixelRatioOf(context),
+        );
+        return image(width: size.width, height: size.height);
+      },
     );
   }
 }
