@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/expandable_caption.dart';
 import '../widgets/gates.dart';
+import '../widgets/open_post.dart';
 import '../widgets/report.dart';
 import 'channel_screen.dart';
 
@@ -682,11 +683,7 @@ class _Poster extends StatelessWidget {
     final cover = post.cover;
     return PressScale(
       child: GestureDetector(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => PostScreen(postId: post.id, initial: post),
-          ),
-        ),
+        onTap: () => openPost(context, post),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: Stack(

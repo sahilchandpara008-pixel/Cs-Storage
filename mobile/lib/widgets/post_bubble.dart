@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
-import '../screens/post_screen.dart';
+import 'open_post.dart';
 import '../theme.dart';
 import 'common.dart';
 import 'expandable_caption.dart';
@@ -19,11 +19,7 @@ class PostBubble extends StatelessWidget {
     this.onDelete,
   });
 
-  void _openPost(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => PostScreen(postId: post.id, initial: post),
-    ),
-  );
+  void _openPost(BuildContext context) => openPost(context, post);
 
   void _menu(BuildContext context) => showModalBottomSheet<void>(
     context: context,

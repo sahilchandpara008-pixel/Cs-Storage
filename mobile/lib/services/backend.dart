@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models.dart';
 import 'blocks.dart';
+import 'inflight.dart';
 
 SupabaseClient get sb => Supabase.instance.client;
 const _uuid = Uuid();
@@ -179,7 +180,19 @@ class Backend {
         .toList();
   }
 
+  /// Identical reads still loading share one network call (see InFlight).
+  static final _inflight = InFlight();
+  static String get _uid => sb.auth.currentUser?.id ?? '';
+
   static Future<List<Post>> channelPosts(
+    String channelId, {
+    DateTime? before,
+  }) => _inflight.run(
+    'channel_posts|$_uid|$channelId|${before?.toUtc().toIso8601String()}',
+    () => _channelPosts(channelId, before: before),
+  );
+
+  static Future<List<Post>> _channelPosts(
     String channelId, {
     DateTime? before,
   }) async {
@@ -198,7 +211,10 @@ class Backend {
         .toList();
   }
 
-  static Future<Post?> post(String id) async {
+  static Future<Post?> post(String id) =>
+      _inflight.run('post|$_uid|$id', () => _post(id));
+
+  static Future<Post?> _post(String id) async {
     final row = await sb
         .from('posts')
         .select(Post.select)
@@ -256,7 +272,10 @@ class Backend {
     return rows.map(Channel.fromJson).where((c) => !Blocks.has(c.id)).toList();
   }
 
-  static Future<Channel?> channel(String id) async {
+  static Future<Channel?> channel(String id) =>
+      _inflight.run('channel|$_uid|$id', () => _channel(id));
+
+  static Future<Channel?> _channel(String id) async {
     final row = await sb
         .from('channels')
         .select(_channelSelect)
