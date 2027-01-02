@@ -8,8 +8,9 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC = ["/home", "/site", "/d", "/api/click", "/api/csp-report", "/privacy", "/terms", "/delete-account", "/report-content"];
 
 // Admin pages only (public pages return above, before these are added).
-// Other sites may not show the admin inside a frame. The script policy only
-// reports for now (to /api/csp-report); it blocks nothing until switched on.
+// Other sites may not show the admin inside a frame, and the browser only
+// loads scripts, styles, images, videos and uploads from the places listed.
+// Anything it blocks is reported to /api/csp-report (Vercel logs).
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -28,8 +29,7 @@ const CSP = [
 
 function secure(res: NextResponse) {
   res.headers.set("X-Frame-Options", "DENY");
-  res.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
-  res.headers.set("Content-Security-Policy-Report-Only", CSP);
+  res.headers.set("Content-Security-Policy", CSP);
   return res;
 }
 
