@@ -18,7 +18,9 @@
 //   channels { sort?: trending|latest|top, search? }
 //   channel  { channel_id, before? }
 //   post     { post_id }
-//   play     { item_id, kind: video|preview, premium: bool, viewer?: string }
+//   play     { item_id, kind: video|preview, premium: bool, viewer?: string,
+//              previewSeconds?: number }   automatic preview length, 30-600 s
+//                                          (default 600 = 10 min, same as Flixvault's own app)
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const THUMB_BASE = () => `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/public/`;
@@ -51,7 +53,7 @@ async function signBunnyDirectoryUrl(host: string, videoId: string, securityKey:
 }
 
 // Same token format as bunny-stream-url's automatic preview (served by bunny-preview).
-async function makePreviewToken(claims: { v: string; e: number; p: string }): Promise<string> {
+async function makePreviewToken(claims: { v: string; e: number; p: string; m?: number }): Promise<string> {
   const enc = new TextEncoder();
   const body = b64urlNoPad(enc.encode(JSON.stringify(claims)));
   const key = await crypto.subtle.importKey(
@@ -165,7 +167,14 @@ Deno.serve(async (req) => {
 
       let url: string;
       if (kind === "preview" && target.auto) {
-        const token = await makePreviewToken({ v: target.video_id, e: Math.floor(Date.now() / 1000) + 3600, p: "" });
+        // Automatic preview length: 600 s unless the partner asks otherwise (30-600 s).
+        // bunny-preview still stops at half the video.
+        const asked = Math.trunc(Number(body.previewSeconds));
+        const claims: { v: string; e: number; p: string; m?: number } = {
+          v: target.video_id, e: Math.floor(Date.now() / 1000) + 3600, p: "",
+        };
+        if (Number.isFinite(asked) && asked !== 600) claims.m = Math.min(Math.max(asked, 30), 600);
+        const token = await makePreviewToken(claims);
         url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/bunny-preview/${token}/master.m3u8`;
       } else {
         url = await signBunnyDirectoryUrl(
