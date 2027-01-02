@@ -35,3 +35,13 @@ export async function dismissPlanRequest(requestId: string, back: string) {
   revalidatePath("/", "layout");
   redirect(withMessage(back, "ok", "Request dismissed."));
 }
+
+// Owner approval of one user (by e-mail) for ads content. Gives no premium;
+// Gujarat / Maharashtra users stay blocked.
+export async function setAdsApproved(email: string, on: boolean, back: string) {
+  const { supabase } = await requireOwner();
+  const { error } = await supabase.rpc("admin_set_ads_approved", { p_email: email, p_on: on });
+  if (error) redirect(withMessage(back, "error", error.message));
+  revalidatePath("/users");
+  redirect(withMessage(back, "ok", on ? "Ads access allowed. Their feed now shows ads content." : "Ads access removed."));
+}

@@ -18,8 +18,9 @@ import { requireOwner } from "@/lib/auth";
 import { dayEnd, dayStart, isDate, rangeLabel } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import type { AppUser } from "@/lib/users";
-import { dismissPlanRequest, grantPremium } from "./actions";
+import { dismissPlanRequest, grantPremium, setAdsApproved } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmSubmit } from "@/components/confirm-submit";
 
 type PlanRequest = {
   id: string;
@@ -110,7 +111,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const back = usersUrl(sp, {});
   const { supabase } = await requireOwner();
 
-  const [{ data, error }, { data: plans }, { data: requestRows }, { data: statsRow }] = await Promise.all([
+  const [{ data, error }, { data: plans }, { data: requestRows }, { data: statsRow }, { data: approvedRows }] = await Promise.all([
     supabase.rpc("admin_users", {
       p_filter: filter,
       p_search: q || null,
@@ -123,7 +124,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     supabase.from("plans").select("code, name").eq("active", true).order("position"),
     supabase.rpc("admin_plan_requests"),
     supabase.rpc("admin_user_stats", { p_from: dayStart(from), p_to: dayEnd(to) }),
+    supabase.rpc("admin_ads_approved"),
   ]);
+  // E-mails the owner approved for ads content, and whether each is blocked (Gujarat / Maharashtra).
+  const approved = new Map(
+    ((approvedRows ?? []) as { email: string; blocked: boolean }[]).map((a) => [a.email, a.blocked]),
+  );
   const users = (data ?? []) as AppUser[];
   const total = Number(users[0]?.total_count ?? 0);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -355,13 +361,48 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   )}
                 </Td>
                 <Td label="Ads content">
-                  {u.ads_content ? (
-                    <Badge tone="purple">Yes · Meta ad install</Badge>
-                  ) : (
-                    <span className="text-xs text-gray-500">
-                      No{u.source === "ads" ? " (not a verified ad install, or Gujarat / Maharashtra)" : ""}
-                    </span>
-                  )}
+                  {(() => {
+                    const email = u.email?.toLowerCase() ?? "";
+                    const isApproved = !u.is_guest && approved.has(email);
+                    return (
+                      <div className="flex flex-col items-start gap-2">
+                        {isApproved ? (
+                          approved.get(email) ? (
+                            <Badge tone="gray">Approved, but blocked (Gujarat / Maharashtra)</Badge>
+                          ) : (
+                            <Badge tone="purple">Yes · approved by you</Badge>
+                          )
+                        ) : u.ads_content ? (
+                          <Badge tone="purple">Yes · Meta ad install</Badge>
+                        ) : (
+                          <span className="text-xs text-gray-500">
+                            No{u.source === "ads" ? " (not a verified ad install, or Gujarat / Maharashtra)" : ""}
+                          </span>
+                        )}
+                        {isApproved ? (
+                          <form action={setAdsApproved.bind(null, email, false, back)}>
+                            <ConfirmSubmit
+                              variant="secondary"
+                              className="text-xs"
+                              confirmText={`Remove ads access for ${u.email}? Their feed goes back to organic content.`}
+                            >
+                              Remove ads access
+                            </ConfirmSubmit>
+                          </form>
+                        ) : !u.is_guest && email && !u.ads_content ? (
+                          <form action={setAdsApproved.bind(null, email, true, back)}>
+                            <ConfirmSubmit
+                              variant="secondary"
+                              className="text-xs"
+                              confirmText={`Allow ads access for ${u.email}? Their feed switches to ads content. This does not give premium, and Gujarat / Maharashtra users stay blocked.`}
+                            >
+                              Allow ads access
+                            </ConfirmSubmit>
+                          </form>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
                 </Td>
                 <Td className="whitespace-nowrap" label="Joined">{formatDate(u.created_at)}</Td>
                 <Td actions>
