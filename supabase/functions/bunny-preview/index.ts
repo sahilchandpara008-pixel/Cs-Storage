@@ -1,5 +1,7 @@
 // Automatic preview: serves a shortened HLS playlist of a premium video that
 // has no uploaded preview (the first 2 minutes, at most half the video).
+// A partner feed may ask for a longer preview (claim "m", at most 10 minutes);
+// the "at most half the video" cap always applies.
 //
 // The video player fetches these playlists without an Authorization header,
 // so this function runs with verify_jwt = false and trusts only the signed
@@ -14,9 +16,14 @@
 //   /functions/v1/bunny-preview/<token>/master.m3u8
 //   /functions/v1/bunny-preview/<token>/v.m3u8      (token also names the variant)
 
-const PREVIEW_MAX_SECONDS = 120;
+// Default length, used by Flixvault's own app and any token without "m".
+const PREVIEW_DEFAULT_SECONDS = 120;
+// Longest preview a signed token may ask for (partner-feed clamps to this too).
+const PREVIEW_LIMIT_SECONDS = 600;
 
-type Claims = { v: string; e: number; p: string };
+// v = Bunny video id, e = expiry (unix s), p = variant playlist ("" = master),
+// m = optional preview length in seconds (signed with the rest of the token).
+type Claims = { v: string; e: number; p: string; m?: number };
 
 const enc = new TextEncoder();
 
@@ -57,6 +64,7 @@ async function readToken(token: string): Promise<Claims | null> {
     const c = JSON.parse(b64urlDecode(body)) as Claims;
     if (!/^[0-9a-f-]{36}$/.test(c.v) || typeof c.e !== "number" || c.e < Date.now() / 1000) return null;
     if (c.p !== "" && !/^[0-9a-z]+\/video\.m3u8$/.test(c.p)) return null;
+    if (c.m !== undefined && (!Number.isInteger(c.m) || c.m < 1 || c.m > PREVIEW_LIMIT_SECONDS)) return null;
     return c;
   } catch {
     return null;
@@ -116,7 +124,9 @@ Deno.serve(async (req) => {
         continue;
       }
       if (!/^[0-9a-z]+\/video\.m3u8$/.test(line)) continue;
-      const variantToken = await makePreviewToken({ v: claims.v, e: claims.e, p: line });
+      const variantClaims: Claims = { v: claims.v, e: claims.e, p: line };
+      if (claims.m !== undefined) variantClaims.m = claims.m; // keep the length for every quality
+      const variantToken = await makePreviewToken(variantClaims);
       out.push(`${base}/${variantToken}/v.m3u8`);
     }
     return playlist(out.join("\n") + "\n");
@@ -128,7 +138,8 @@ Deno.serve(async (req) => {
   const lines = variant.split(/\r?\n/).map((l) => l.trim());
   let total = 0;
   for (const l of lines) if (l.startsWith("#EXTINF:")) total += parseFloat(l.slice(8)) || 0;
-  const limit = Math.min(PREVIEW_MAX_SECONDS, total / 2);
+  // Never more than half the video, so a preview can never give away the whole thing.
+  const limit = Math.min(claims.m ?? PREVIEW_DEFAULT_SECONDS, total / 2);
   const dir = `/${claims.v}/${claims.p.slice(0, claims.p.lastIndexOf("/") + 1)}`;
 
   const out: string[] = [];
